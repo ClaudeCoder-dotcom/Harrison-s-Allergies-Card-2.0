@@ -1,0 +1,2309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#B4121B">
+<title>Harrison — Allergy Card</title>
+
+<!--
+========================================================================
+ HARRISON'S ALLERGY CARD  ·  How to edit
+========================================================================
+ EASIEST WAY: open the app and tap the gear icon (top right). You can add
+ allergens, "often found in" items, foods he likes, meal options and new
+ languages, then back up your changes — no coding needed.
+
+ ADVANCED (editing this file directly): everything lives in two blocks:
+
+   1) PROFILE  — Harrison's name and which "side / vegetable" items carry
+                 a ⚠ warning.
+   2) T (translations) — every word the app shows, per language.
+                 To ADD A LANGUAGE by hand: copy one whole language block
+                 (e.g. "es"), paste it, rename the key, translate, and add
+                 the key to the LANGS list. (The gear page does this for you.)
+
+ The lists line up BY POSITION across every language — keep the same number
+ of items in the same order in each language and they will always match.
+
+ ⚠ SAFETY NOTE: These translations are to help you communicate. For any
+ language you depend on, please have a native speaker or Harrison's
+ allergy doctor confirm the wording before relying on it.
+========================================================================
+-->
+
+<style>
+  :root{
+    --bg:#F5F2EC; --card:#FFFFFF; --ink:#16181D; --muted:#5B6068;
+    --line:#E3DED3; --danger:#B4121B; --danger-dark:#7A0A11;
+    --danger-soft:#FBE9E8; --safe:#157046; --safe-soft:#E7F3EC;
+    --warn:#9A5B00; --warn-soft:#FBF1DF; --navy:#13314E;
+    --shadow:0 1px 0 rgba(0,0,0,.04), 0 8px 26px rgba(20,24,33,.07);
+    --r:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Thai",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink);
+    line-height:1.45; -webkit-font-smoothing:antialiased;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  .app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;background:var(--bg)}
+
+  /* ---------- Top bar ---------- */
+  header.bar{
+    position:sticky;top:0;z-index:30;background:var(--danger);color:#fff;
+    padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;
+    display:flex;align-items:center;gap:12px;
+    box-shadow:0 2px 14px rgba(122,10,17,.25);
+  }
+  .bar .who{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+  .bar .who b{font-size:18px;font-weight:800;letter-spacing:.2px}
+  .bar .who span{font-size:11.5px;opacity:.92;font-weight:600;text-transform:uppercase;letter-spacing:.7px}
+  .bar .spacer{flex:1}
+  .langbtn{
+    display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.16);
+    border:1.5px solid rgba(255,255,255,.4);color:#fff;font-weight:700;
+    font-size:14px;padding:9px 13px;border-radius:999px;cursor:pointer;
+    font-family:inherit;
+  }
+  .langbtn:active{transform:scale(.97)}
+  .langbtn{min-width:0}
+  #langLabel{max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .globe{width:17px;height:17px;flex:none}
+
+  /* ---------- Scroll area ---------- */
+  main{flex:1;overflow-y:auto;padding:16px 16px 96px}
+  .view{animation:fade .22s ease both}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.view{animation:none}}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+    box-shadow:var(--shadow);padding:18px;margin-bottom:14px}
+
+  .alarm{
+    background:var(--danger);color:#fff;border:none;text-align:center;
+    padding:20px 18px;border-radius:var(--r);margin-bottom:14px;
+    box-shadow:0 10px 30px rgba(122,10,17,.28);
+  }
+  .alarm .big{font-size:23px;font-weight:900;letter-spacing:.3px;line-height:1.12}
+  .alarm .sub{font-size:13.5px;font-weight:700;margin-top:6px;opacity:.95;
+    text-transform:uppercase;letter-spacing:1.2px}
+
+  .lead{font-size:15.5px;color:var(--ink);margin:0 0 10px}
+  .trace{display:flex;gap:10px;align-items:flex-start;background:var(--danger-soft);
+    border-left:4px solid var(--danger);padding:11px 13px;border-radius:10px;
+    font-size:14px;font-weight:600;color:var(--danger-dark)}
+
+  .sectlabel{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1.3px;
+    color:var(--muted);margin:2px 0 11px;display:flex;align-items:center;gap:8px}
+  .sectlabel::before{content:"";width:18px;height:3px;border-radius:2px;background:var(--danger)}
+  .sectlabel.safe::before{background:var(--safe)}
+  .sectlabel.warnc::before{background:var(--warn)}
+
+  .chips{display:flex;flex-wrap:wrap;gap:9px}
+  .chip{font-size:16px;font-weight:800;padding:11px 15px;border-radius:12px;
+    background:var(--danger-soft);color:var(--danger-dark);border:1.5px solid #F1C9C7}
+  .chip.safe{background:var(--safe-soft);color:var(--safe);border-color:#C6E4D2;font-weight:700;font-size:15px}
+
+  .catchall{margin-top:13px;font-size:13.5px;color:var(--muted);font-weight:600}
+  .callout{margin-top:14px;background:var(--danger-soft);border:1.5px solid #F1C9C7;border-left:5px solid var(--danger);
+    border-radius:11px;padding:13px 15px;font-size:15px;font-weight:800;color:var(--danger-dark);line-height:1.4}
+
+  .rowlist{list-style:none;margin:0;padding:0}
+  .rowlist li{display:flex;gap:11px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}
+  .rowlist li:last-child{border-bottom:none}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--danger);margin-top:7px;flex:none}
+  .dot.safe{background:var(--safe)}
+
+  .thanks{font-size:14px;color:var(--muted);font-style:italic;margin-top:4px}
+  .thankscard{text-align:center;padding:20px 18px}
+  .thankscard p{margin:0;font-size:16px;font-style:italic;font-weight:600;color:var(--navy);line-height:1.45}
+  .thankscard .heart{display:block;color:var(--danger);font-size:15px;margin-bottom:8px;font-style:normal}
+
+  /* ---------- Emergency view ---------- */
+  .emerg{background:var(--danger);color:#fff;border-radius:var(--r);padding:22px 20px;box-shadow:0 10px 30px rgba(122,10,17,.3)}
+  .emerg h2{margin:0 0 6px;font-size:21px;font-weight:900;display:flex;align-items:center;gap:10px}
+  .emerg p{font-size:16px;margin:12px 0;font-weight:600}
+  .emerg .say{background:#fff;color:var(--danger);font-weight:900;font-size:20px;text-align:center;
+    padding:15px;border-radius:14px;letter-spacing:1px;margin-top:14px}
+  .steps{counter-reset:s;list-style:none;padding:0;margin:14px 0 0}
+  .steps li{counter-increment:s;display:flex;gap:13px;align-items:flex-start;padding:10px 0;font-size:15.5px;font-weight:600}
+  .steps li::before{content:counter(s);background:#fff;color:var(--danger);font-weight:900;
+    width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:14px;flex:none}
+
+  /* ---------- Order builder ---------- */
+  .ob-intro{font-size:14px;color:var(--muted);margin:0 0 14px}
+  .grp{margin-bottom:16px}
+  .grp .glabel{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--navy);margin-bottom:9px}
+  .opts{display:flex;flex-wrap:wrap;gap:8px}
+  .opt{font-size:14.5px;font-weight:600;padding:10px 13px;border-radius:11px;border:1.5px solid var(--line);
+    background:#fff;color:var(--ink);cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:6px}
+  .opt:active{transform:scale(.97)}
+  .opt[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .opt .w{color:var(--warn);font-weight:900}
+  .opt[aria-pressed="true"] .w{color:#FFD79A}
+  .ordercard{background:var(--navy);color:#fff;border-radius:var(--r);padding:18px;margin-top:6px}
+  .ordercard h3{margin:0 0 10px;font-size:15px;font-weight:800;opacity:.85;text-transform:uppercase;letter-spacing:.6px}
+  .ordercard .picks{font-size:18px;font-weight:800;line-height:1.5}
+  .ordercard .empty{opacity:.6;font-weight:600;font-size:15px}
+  .ordercard .warnline{margin-top:13px;background:var(--warn-soft);color:var(--warn);
+    font-size:13px;font-weight:700;padding:10px 12px;border-radius:10px}
+
+  /* ---------- Share / QR ---------- */
+  .qrwrap{text-align:center}
+  #qrbox,#qrCard,#qrOrder{display:inline-flex;padding:16px;background:#fff;border-radius:16px;border:1px solid var(--line);margin:6px 0 4px;min-height:180px;align-items:center;justify-content:center}
+  #qrbox img,#qrbox canvas,#qrCard canvas,#qrOrder canvas{display:block}
+  .qrnote{font-size:13px;color:var(--muted);margin:8px 0 0}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;
+    font-family:inherit;font-size:15.5px;font-weight:800;padding:14px;border-radius:13px;
+    border:none;cursor:pointer;margin-top:12px}
+  .btn.primary{background:var(--navy);color:#fff}
+  .btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+  .btn:active{transform:scale(.99)}
+
+  .info p{font-size:14.5px;color:var(--ink);margin:0 0 12px}
+  .info h3{font-size:15px;margin:18px 0 7px}
+  .info .warnbox{background:var(--warn-soft);border-left:4px solid var(--warn);color:var(--warn);
+    padding:12px 14px;border-radius:10px;font-size:13.5px;font-weight:600}
+
+  /* ---------- Bottom nav ---------- */
+  nav.tabs{
+    position:fixed;left:0;right:0;bottom:0;z-index:30;
+    background:rgba(255,255,255,.92);backdrop-filter:blur(12px);
+    border-top:1px solid var(--line);display:flex;
+    padding:6px 4px calc(env(safe-area-inset-bottom) + 6px);
+    max-width:520px;margin:0 auto;
+  }
+  nav.tabs button{flex:1;background:none;border:none;cursor:pointer;font-family:inherit;
+    display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;color:var(--muted)}
+  nav.tabs button .ic{width:22px;height:22px}
+  nav.tabs button .tl{font-size:10px;font-weight:700;letter-spacing:.2px;text-align:center;line-height:1.1}
+  nav.tabs button.on{color:var(--danger)}
+  nav.tabs button.on .em{color:var(--danger)}
+
+  /* ---------- Language sheet ---------- */
+  .sheet-bg{position:fixed;inset:0;z-index:50;background:rgba(20,24,33,.5);
+    display:none;align-items:flex-end;justify-content:center}
+  .sheet-bg.open{display:flex}
+  .sheet{background:var(--bg);width:100%;max-width:520px;border-radius:22px 22px 0 0;
+    padding:8px 16px calc(env(safe-area-inset-bottom) + 20px);max-height:82vh;overflow-y:auto;
+    animation:up .26s cubic-bezier(.2,.8,.2,1)}
+  @keyframes up{from{transform:translateY(100%)}to{transform:none}}
+  .sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:8px auto 12px}
+  .sheet h2{margin:0 0 4px;font-size:18px}
+  .sheet .hint{font-size:12.5px;color:var(--muted);margin:0 0 14px}
+  .langgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .langopt{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--line);
+    border-radius:13px;padding:14px;cursor:pointer;font-family:inherit;font-size:16px;font-weight:700;color:var(--ink)}
+  .langopt .fl{font-size:22px}
+  .langopt.sel{border-color:var(--danger);background:var(--danger-soft)}
+  .print-only{display:none}
+
+  /* ---------- Icon button (gear) ---------- */
+  .iconbtn{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;flex:none;
+    background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.4);color:#fff;cursor:pointer}
+  .iconbtn:active{transform:scale(.95)}
+
+  /* ---------- Admin / editor ---------- */
+  .adm{padding-bottom:24px}
+  .adm-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .adm-top h2{margin:0;font-size:21px;font-weight:900}
+  .btn.small{width:auto;padding:11px 18px;font-size:14px;margin:0}
+  .admnote{font-size:13px;color:var(--muted);margin:0 0 14px}
+  .adm-sect{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:12px;box-shadow:var(--shadow)}
+  .adm-sect h3{margin:0 0 11px;font-size:13px;text-transform:uppercase;letter-spacing:.7px;color:var(--navy)}
+  .adm-items{list-style:none;margin:0 0 11px;padding:0}
+  .adm-items li{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+  .adm-items li:last-child{border-bottom:none}
+  .adm-items .txt{flex:1;font-size:15px}
+  .adm-items .wflag{color:var(--warn);font-weight:900}
+  .iconmini{width:36px;height:36px;border-radius:9px;border:1.5px solid var(--line);background:#fff;
+    cursor:pointer;display:grid;place-items:center;flex:none;font-size:15px;color:var(--navy)}
+  .iconmini.del{color:var(--danger);border-color:#F1C9C7}
+  .iconmini:active{transform:scale(.95)}
+  .addbtn{width:100%;border:1.5px dashed var(--navy);color:var(--navy);background:#fff;border-radius:11px;
+    padding:11px;font-weight:800;font-family:inherit;cursor:pointer;font-size:14.5px}
+  .addbtn:active{transform:scale(.99)}
+  .pillrow{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+  .pill{padding:8px 12px;border-radius:999px;border:1.5px solid var(--line);background:#fff;
+    font-weight:700;font-size:13.5px;cursor:pointer;font-family:inherit;display:flex;gap:6px;align-items:center;color:var(--ink)}
+  .pill.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .fld{width:100%;font-family:inherit;font-size:15px;padding:11px 12px;border:1.5px solid var(--line);
+    border-radius:10px;background:#fff;color:var(--ink);margin-bottom:8px}
+  textarea.fld{min-height:60px;resize:vertical;line-height:1.4}
+  select.fld{appearance:none;-webkit-appearance:none}
+  .wordlbl{font-size:12px;font-weight:700;color:var(--muted);margin:8px 0 3px;text-transform:uppercase;letter-spacing:.4px}
+  .lang-line{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid var(--line)}
+  .lang-line:last-child{border-bottom:none}
+  .lang-line .nm{flex:1;font-weight:700}
+  .editor-sheet .row{display:flex;flex-direction:column}
+  .editor-sheet .flg{font-size:13px;font-weight:700;color:var(--muted);margin:7px 0 3px;display:flex;gap:6px;align-items:center}
+  .editor-sheet .chk{display:flex;align-items:center;gap:10px;margin:10px 0 4px;font-weight:700;font-size:14.5px}
+  .editor-sheet .chk input{width:22px;height:22px}
+  .editor-actions{display:flex;gap:10px;margin-top:14px}
+  .editor-actions .btn{margin-top:0}
+  .warnbox.small{font-size:12.5px;margin-bottom:12px}
+
+  #toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%) translateY(18px);background:var(--ink);
+    color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;font-weight:700;opacity:0;
+    pointer-events:none;transition:.25s;z-index:80;max-width:90%}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* ---------- Show-staff button + full-screen QR ---------- */
+  .staff-fab{position:fixed;z-index:40;bottom:calc(env(safe-area-inset-bottom) + 74px);left:50%;transform:translateX(-50%);
+    background:var(--danger);color:#fff;border:none;border-radius:999px;padding:13px 22px;font-family:inherit;font-weight:800;
+    font-size:15px;display:flex;align-items:center;gap:9px;box-shadow:0 8px 24px rgba(122,10,17,.4);cursor:pointer}
+  .staff-fab:active{transform:translateX(-50%) scale(.97)}
+  .staff-fab svg{width:20px;height:20px;flex:none}
+  .qrfull-bg{position:fixed;inset:0;z-index:60;background:#fff;display:none;flex-direction:column;align-items:center;
+    padding:calc(env(safe-area-inset-top) + 56px) 18px 28px;overflow-y:auto}
+  .qrfull-bg.open{display:flex}
+  .qrfull-close{position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:14px;width:46px;height:46px;border-radius:50%;
+    border:1.5px solid var(--line);background:#fff;font-size:20px;cursor:pointer;color:var(--ink);z-index:61}
+  .qrfull{width:100%;max-width:480px;text-align:center;margin:auto}
+  .qrfull h2{font-size:23px;margin:0 0 4px;color:var(--danger);font-weight:900;line-height:1.15}
+  .qrfull .lng{font-size:14px;color:var(--muted);font-weight:700;margin-bottom:16px}
+  #qrFullBox{display:inline-flex;padding:16px;background:#fff;border:1px solid var(--line);border-radius:16px}
+  #qrFullBox canvas{display:block}
+  .qrfull .alg{margin-top:18px;font-size:15px;font-weight:800;color:var(--danger-dark);background:var(--danger-soft);
+    border:1.5px solid #F1C9C7;border-radius:12px;padding:13px 15px;line-height:1.5}
+  .qrfull .pills{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:18px}
+
+  @media print{
+    nav.tabs,header.bar,.sheet-bg,.btn,.no-print,.staff-fab,.qrfull-bg{display:none!important}
+    body,.app{background:#fff}
+    main{padding:0;overflow:visible}
+    .print-only{display:block;margin-bottom:10px}
+    .card,.alarm,.emerg,.ordercard{box-shadow:none}
+    .view{display:block!important}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="bar">
+    <div class="who">
+      <b id="hName">Harrison</b>
+      <span id="hSub">Severe allergy card</span>
+    </div>
+    <div class="spacer"></div>
+    <button class="langbtn" id="openLang" aria-haspopup="dialog">
+      <svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 2.5 15 0 18M12 3c-2.5 2.5-2.5 15 0 18"/></svg>
+      <span id="langLabel">English</span>
+    </button>
+    <button class="iconbtn" id="openAdmin" aria-label="Edit card" title="Edit">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 8 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H2a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 8a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V2a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H22a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </header>
+
+  <main id="main"><!-- views injected here --></main>
+
+  <nav class="tabs" id="tabs"></nav>
+</div>
+
+<!-- Language picker -->
+<div class="sheet-bg" id="sheetBg">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Choose language">
+    <div class="grab"></div>
+    <h2 id="sheetTitle">Language</h2>
+    <p class="hint" id="sheetHint">Tap a language for the staff member to read.</p>
+    <div class="langgrid" id="langGrid"></div>
+  </div>
+</div>
+
+<!-- Item editor -->
+<div class="sheet-bg" id="editorBg">
+  <div class="sheet editor-sheet" id="editorSheet"></div>
+</div>
+
+<script>
+/* ---- Offline QR engine: QR Code generator (c) 2009 Kazuhiko Arase, MIT license. Bundled so QR codes work with no internet. ---- */
+;(function(){
+var __m={};
+function __def(name,fn){var module={exports:{}};var require=function(p){return __m[p.replace('./','')];};fn(module,module.exports,require);__m[name]=module.exports;}
+__def('QRMode',function(module,exports,require){
+module.exports = {
+    MODE_NUMBER :       1 << 0,
+    MODE_ALPHA_NUM :    1 << 1,
+    MODE_8BIT_BYTE :    1 << 2,
+    MODE_KANJI :        1 << 3
+};
+
+});
+__def('QRMath',function(module,exports,require){
+var QRMath = {
+
+	glog : function(n) {
+	
+		if (n < 1) {
+			throw new Error("glog(" + n + ")");
+		}
+		
+		return QRMath.LOG_TABLE[n];
+	},
+	
+	gexp : function(n) {
+	
+		while (n < 0) {
+			n += 255;
+		}
+	
+		while (n >= 256) {
+			n -= 255;
+		}
+	
+		return QRMath.EXP_TABLE[n];
+	},
+	
+	EXP_TABLE : new Array(256),
+	
+	LOG_TABLE : new Array(256)
+
+};
+	
+for (var i = 0; i < 8; i++) {
+	QRMath.EXP_TABLE[i] = 1 << i;
+}
+for (var i = 8; i < 256; i++) {
+	QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4]
+		^ QRMath.EXP_TABLE[i - 5]
+		^ QRMath.EXP_TABLE[i - 6]
+		^ QRMath.EXP_TABLE[i - 8];
+}
+for (var i = 0; i < 255; i++) {
+	QRMath.LOG_TABLE[QRMath.EXP_TABLE[i] ] = i;
+}
+
+module.exports = QRMath;
+
+});
+__def('QRErrorCorrectLevel',function(module,exports,require){
+module.exports = {
+	L : 1,
+	M : 0,
+	Q : 3,
+	H : 2
+};
+
+
+});
+__def('QRMaskPattern',function(module,exports,require){
+module.exports = {
+	PATTERN000 : 0,
+	PATTERN001 : 1,
+	PATTERN010 : 2,
+	PATTERN011 : 3,
+	PATTERN100 : 4,
+	PATTERN101 : 5,
+	PATTERN110 : 6,
+	PATTERN111 : 7
+};
+
+});
+__def('QRBitBuffer',function(module,exports,require){
+function QRBitBuffer() {
+	this.buffer = [];
+	this.length = 0;
+}
+
+QRBitBuffer.prototype = {
+
+	get : function(index) {
+		var bufIndex = Math.floor(index / 8);
+		return ( (this.buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+	},
+	
+	put : function(num, length) {
+		for (var i = 0; i < length; i++) {
+			this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+		}
+	},
+	
+	getLengthInBits : function() {
+		return this.length;
+	},
+	
+	putBit : function(bit) {
+	
+		var bufIndex = Math.floor(this.length / 8);
+		if (this.buffer.length <= bufIndex) {
+			this.buffer.push(0);
+		}
+	
+		if (bit) {
+			this.buffer[bufIndex] |= (0x80 >>> (this.length % 8) );
+		}
+	
+		this.length++;
+	}
+};
+
+module.exports = QRBitBuffer;
+
+});
+__def('QR8bitByte',function(module,exports,require){
+var QRMode = require('./QRMode');
+
+function QR8bitByte(data) {
+	this.mode = QRMode.MODE_8BIT_BYTE;
+	this.data = data;
+}
+
+QR8bitByte.prototype = {
+
+	getLength : function() {
+		return this.data.length;
+	},
+	
+	write : function(buffer) {
+		for (var i = 0; i < this.data.length; i++) {
+			// not JIS ...
+			buffer.put(this.data.charCodeAt(i), 8);
+		}
+	}
+};
+
+module.exports = QR8bitByte;
+
+});
+__def('QRPolynomial',function(module,exports,require){
+var QRMath = require('./QRMath');
+
+function QRPolynomial(num, shift) {
+	if (num.length === undefined) {
+		throw new Error(num.length + "/" + shift);
+	}
+
+	var offset = 0;
+
+	while (offset < num.length && num[offset] === 0) {
+		offset++;
+	}
+
+	this.num = new Array(num.length - offset + shift);
+	for (var i = 0; i < num.length - offset; i++) {
+		this.num[i] = num[i + offset];
+	}
+}
+
+QRPolynomial.prototype = {
+
+	get : function(index) {
+		return this.num[index];
+	},
+	
+	getLength : function() {
+		return this.num.length;
+	},
+	
+	multiply : function(e) {
+	
+		var num = new Array(this.getLength() + e.getLength() - 1);
+	
+		for (var i = 0; i < this.getLength(); i++) {
+			for (var j = 0; j < e.getLength(); j++) {
+				num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i) ) + QRMath.glog(e.get(j) ) );
+			}
+		}
+	
+		return new QRPolynomial(num, 0);
+	},
+	
+	mod : function(e) {
+	
+		if (this.getLength() - e.getLength() < 0) {
+			return this;
+		}
+	
+		var ratio = QRMath.glog(this.get(0) ) - QRMath.glog(e.get(0) );
+	
+		var num = new Array(this.getLength() );
+		
+		for (var i = 0; i < this.getLength(); i++) {
+			num[i] = this.get(i);
+		}
+		
+		for (var x = 0; x < e.getLength(); x++) {
+			num[x] ^= QRMath.gexp(QRMath.glog(e.get(x) ) + ratio);
+		}
+	
+		// recursive call
+		return new QRPolynomial(num, 0).mod(e);
+	}
+};
+
+module.exports = QRPolynomial;
+
+});
+__def('QRRSBlock',function(module,exports,require){
+var QRErrorCorrectLevel = require('./QRErrorCorrectLevel');
+
+function QRRSBlock(totalCount, dataCount) {
+	this.totalCount = totalCount;
+	this.dataCount  = dataCount;
+}
+
+QRRSBlock.RS_BLOCK_TABLE = [
+
+	// L
+	// M
+	// Q
+	// H
+
+	// 1
+	[1, 26, 19],
+	[1, 26, 16],
+	[1, 26, 13],
+	[1, 26, 9],
+	
+	// 2
+	[1, 44, 34],
+	[1, 44, 28],
+	[1, 44, 22],
+	[1, 44, 16],
+
+	// 3
+	[1, 70, 55],
+	[1, 70, 44],
+	[2, 35, 17],
+	[2, 35, 13],
+
+	// 4		
+	[1, 100, 80],
+	[2, 50, 32],
+	[2, 50, 24],
+	[4, 25, 9],
+	
+	// 5
+	[1, 134, 108],
+	[2, 67, 43],
+	[2, 33, 15, 2, 34, 16],
+	[2, 33, 11, 2, 34, 12],
+	
+	// 6
+	[2, 86, 68],
+	[4, 43, 27],
+	[4, 43, 19],
+	[4, 43, 15],
+	
+	// 7		
+	[2, 98, 78],
+	[4, 49, 31],
+	[2, 32, 14, 4, 33, 15],
+	[4, 39, 13, 1, 40, 14],
+	
+	// 8
+	[2, 121, 97],
+	[2, 60, 38, 2, 61, 39],
+	[4, 40, 18, 2, 41, 19],
+	[4, 40, 14, 2, 41, 15],
+	
+	// 9
+	[2, 146, 116],
+	[3, 58, 36, 2, 59, 37],
+	[4, 36, 16, 4, 37, 17],
+	[4, 36, 12, 4, 37, 13],
+	
+	// 10		
+	[2, 86, 68, 2, 87, 69],
+	[4, 69, 43, 1, 70, 44],
+	[6, 43, 19, 2, 44, 20],
+	[6, 43, 15, 2, 44, 16],
+
+	// 11
+	[4, 101, 81],
+	[1, 80, 50, 4, 81, 51],
+	[4, 50, 22, 4, 51, 23],
+	[3, 36, 12, 8, 37, 13],
+
+	// 12
+	[2, 116, 92, 2, 117, 93],
+	[6, 58, 36, 2, 59, 37],
+	[4, 46, 20, 6, 47, 21],
+	[7, 42, 14, 4, 43, 15],
+
+	// 13
+	[4, 133, 107],
+	[8, 59, 37, 1, 60, 38],
+	[8, 44, 20, 4, 45, 21],
+	[12, 33, 11, 4, 34, 12],
+
+	// 14
+	[3, 145, 115, 1, 146, 116],
+	[4, 64, 40, 5, 65, 41],
+	[11, 36, 16, 5, 37, 17],
+	[11, 36, 12, 5, 37, 13],
+
+	// 15
+	[5, 109, 87, 1, 110, 88],
+	[5, 65, 41, 5, 66, 42],
+	[5, 54, 24, 7, 55, 25],
+	[11, 36, 12],
+
+	// 16
+	[5, 122, 98, 1, 123, 99],
+	[7, 73, 45, 3, 74, 46],
+	[15, 43, 19, 2, 44, 20],
+	[3, 45, 15, 13, 46, 16],
+
+	// 17
+	[1, 135, 107, 5, 136, 108],
+	[10, 74, 46, 1, 75, 47],
+	[1, 50, 22, 15, 51, 23],
+	[2, 42, 14, 17, 43, 15],
+
+	// 18
+	[5, 150, 120, 1, 151, 121],
+	[9, 69, 43, 4, 70, 44],
+	[17, 50, 22, 1, 51, 23],
+	[2, 42, 14, 19, 43, 15],
+
+	// 19
+	[3, 141, 113, 4, 142, 114],
+	[3, 70, 44, 11, 71, 45],
+	[17, 47, 21, 4, 48, 22],
+	[9, 39, 13, 16, 40, 14],
+
+	// 20
+	[3, 135, 107, 5, 136, 108],
+	[3, 67, 41, 13, 68, 42],
+	[15, 54, 24, 5, 55, 25],
+	[15, 43, 15, 10, 44, 16],
+
+	// 21
+	[4, 144, 116, 4, 145, 117],
+	[17, 68, 42],
+	[17, 50, 22, 6, 51, 23],
+	[19, 46, 16, 6, 47, 17],
+
+	// 22
+	[2, 139, 111, 7, 140, 112],
+	[17, 74, 46],
+	[7, 54, 24, 16, 55, 25],
+	[34, 37, 13],
+
+	// 23
+	[4, 151, 121, 5, 152, 122],
+	[4, 75, 47, 14, 76, 48],
+	[11, 54, 24, 14, 55, 25],
+	[16, 45, 15, 14, 46, 16],
+
+	// 24
+	[6, 147, 117, 4, 148, 118],
+	[6, 73, 45, 14, 74, 46],
+	[11, 54, 24, 16, 55, 25],
+	[30, 46, 16, 2, 47, 17],
+
+	// 25
+	[8, 132, 106, 4, 133, 107],
+	[8, 75, 47, 13, 76, 48],
+	[7, 54, 24, 22, 55, 25],
+	[22, 45, 15, 13, 46, 16],
+
+	// 26
+	[10, 142, 114, 2, 143, 115],
+	[19, 74, 46, 4, 75, 47],
+	[28, 50, 22, 6, 51, 23],
+	[33, 46, 16, 4, 47, 17],
+
+	// 27
+	[8, 152, 122, 4, 153, 123],
+	[22, 73, 45, 3, 74, 46],
+	[8, 53, 23, 26, 54, 24],
+	[12, 45, 15, 28, 46, 16],
+
+	// 28
+	[3, 147, 117, 10, 148, 118],
+	[3, 73, 45, 23, 74, 46],
+	[4, 54, 24, 31, 55, 25],
+	[11, 45, 15, 31, 46, 16],
+
+	// 29
+	[7, 146, 116, 7, 147, 117],
+	[21, 73, 45, 7, 74, 46],
+	[1, 53, 23, 37, 54, 24],
+	[19, 45, 15, 26, 46, 16],
+
+	// 30
+	[5, 145, 115, 10, 146, 116],
+	[19, 75, 47, 10, 76, 48],
+	[15, 54, 24, 25, 55, 25],
+	[23, 45, 15, 25, 46, 16],
+
+	// 31
+	[13, 145, 115, 3, 146, 116],
+	[2, 74, 46, 29, 75, 47],
+	[42, 54, 24, 1, 55, 25],
+	[23, 45, 15, 28, 46, 16],
+
+	// 32
+	[17, 145, 115],
+	[10, 74, 46, 23, 75, 47],
+	[10, 54, 24, 35, 55, 25],
+	[19, 45, 15, 35, 46, 16],
+
+	// 33
+	[17, 145, 115, 1, 146, 116],
+	[14, 74, 46, 21, 75, 47],
+	[29, 54, 24, 19, 55, 25],
+	[11, 45, 15, 46, 46, 16],
+
+	// 34
+	[13, 145, 115, 6, 146, 116],
+	[14, 74, 46, 23, 75, 47],
+	[44, 54, 24, 7, 55, 25],
+	[59, 46, 16, 1, 47, 17],
+
+	// 35
+	[12, 151, 121, 7, 152, 122],
+	[12, 75, 47, 26, 76, 48],
+	[39, 54, 24, 14, 55, 25],
+	[22, 45, 15, 41, 46, 16],
+
+	// 36
+	[6, 151, 121, 14, 152, 122],
+	[6, 75, 47, 34, 76, 48],
+	[46, 54, 24, 10, 55, 25],
+	[2, 45, 15, 64, 46, 16],
+
+	// 37
+	[17, 152, 122, 4, 153, 123],
+	[29, 74, 46, 14, 75, 47],
+	[49, 54, 24, 10, 55, 25],
+	[24, 45, 15, 46, 46, 16],
+
+	// 38
+	[4, 152, 122, 18, 153, 123],
+	[13, 74, 46, 32, 75, 47],
+	[48, 54, 24, 14, 55, 25],
+	[42, 45, 15, 32, 46, 16],
+
+	// 39
+	[20, 147, 117, 4, 148, 118],
+	[40, 75, 47, 7, 76, 48],
+	[43, 54, 24, 22, 55, 25],
+	[10, 45, 15, 67, 46, 16],
+
+	// 40
+	[19, 148, 118, 6, 149, 119],
+	[18, 75, 47, 31, 76, 48],
+	[34, 54, 24, 34, 55, 25],
+	[20, 45, 15, 61, 46, 16]
+];
+
+QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
+	
+	var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
+	
+	if (rsBlock === undefined) {
+		throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
+	}
+
+	var length = rsBlock.length / 3;
+	
+	var list = [];
+	
+	for (var i = 0; i < length; i++) {
+
+		var count = rsBlock[i * 3 + 0];
+		var totalCount = rsBlock[i * 3 + 1];
+		var dataCount  = rsBlock[i * 3 + 2];
+
+		for (var j = 0; j < count; j++) {
+			list.push(new QRRSBlock(totalCount, dataCount) );	
+		}
+	}
+	
+	return list;
+};
+
+QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
+
+	switch(errorCorrectLevel) {
+	case QRErrorCorrectLevel.L :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+	case QRErrorCorrectLevel.M :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+	case QRErrorCorrectLevel.Q :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+	case QRErrorCorrectLevel.H :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+	default :
+		return undefined;
+	}
+};
+
+module.exports = QRRSBlock;
+
+});
+__def('QRUtil',function(module,exports,require){
+var QRMode = require('./QRMode');
+var QRPolynomial = require('./QRPolynomial');
+var QRMath = require('./QRMath');
+var QRMaskPattern = require('./QRMaskPattern');
+
+var QRUtil = {
+
+    PATTERN_POSITION_TABLE : [
+        [],
+        [6, 18],
+        [6, 22],
+        [6, 26],
+        [6, 30],
+        [6, 34],
+        [6, 22, 38],
+        [6, 24, 42],
+        [6, 26, 46],
+        [6, 28, 50],
+        [6, 30, 54],        
+        [6, 32, 58],
+        [6, 34, 62],
+        [6, 26, 46, 66],
+        [6, 26, 48, 70],
+        [6, 26, 50, 74],
+        [6, 30, 54, 78],
+        [6, 30, 56, 82],
+        [6, 30, 58, 86],
+        [6, 34, 62, 90],
+        [6, 28, 50, 72, 94],
+        [6, 26, 50, 74, 98],
+        [6, 30, 54, 78, 102],
+        [6, 28, 54, 80, 106],
+        [6, 32, 58, 84, 110],
+        [6, 30, 58, 86, 114],
+        [6, 34, 62, 90, 118],
+        [6, 26, 50, 74, 98, 122],
+        [6, 30, 54, 78, 102, 126],
+        [6, 26, 52, 78, 104, 130],
+        [6, 30, 56, 82, 108, 134],
+        [6, 34, 60, 86, 112, 138],
+        [6, 30, 58, 86, 114, 142],
+        [6, 34, 62, 90, 118, 146],
+        [6, 30, 54, 78, 102, 126, 150],
+        [6, 24, 50, 76, 102, 128, 154],
+        [6, 28, 54, 80, 106, 132, 158],
+        [6, 32, 58, 84, 110, 136, 162],
+        [6, 26, 54, 82, 110, 138, 166],
+        [6, 30, 58, 86, 114, 142, 170]
+    ],
+
+    G15 : (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
+    G18 : (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
+    G15_MASK : (1 << 14) | (1 << 12) | (1 << 10)    | (1 << 4) | (1 << 1),
+
+    getBCHTypeInfo : function(data) {
+        var d = data << 10;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
+            d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) ) );    
+        }
+        return ( (data << 10) | d) ^ QRUtil.G15_MASK;
+    },
+
+    getBCHTypeNumber : function(data) {
+        var d = data << 12;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+            d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) ) );    
+        }
+        return (data << 12) | d;
+    },
+
+    getBCHDigit : function(data) {
+
+        var digit = 0;
+
+        while (data !== 0) {
+            digit++;
+            data >>>= 1;
+        }
+
+        return digit;
+    },
+
+    getPatternPosition : function(typeNumber) {
+        return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
+    },
+
+    getMask : function(maskPattern, i, j) {
+        
+        switch (maskPattern) {
+            
+        case QRMaskPattern.PATTERN000 : return (i + j) % 2 === 0;
+        case QRMaskPattern.PATTERN001 : return i % 2 === 0;
+        case QRMaskPattern.PATTERN010 : return j % 3 === 0;
+        case QRMaskPattern.PATTERN011 : return (i + j) % 3 === 0;
+        case QRMaskPattern.PATTERN100 : return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 === 0;
+        case QRMaskPattern.PATTERN101 : return (i * j) % 2 + (i * j) % 3 === 0;
+        case QRMaskPattern.PATTERN110 : return ( (i * j) % 2 + (i * j) % 3) % 2 === 0;
+        case QRMaskPattern.PATTERN111 : return ( (i * j) % 3 + (i + j) % 2) % 2 === 0;
+
+        default :
+            throw new Error("bad maskPattern:" + maskPattern);
+        }
+    },
+
+    getErrorCorrectPolynomial : function(errorCorrectLength) {
+
+        var a = new QRPolynomial([1], 0);
+
+        for (var i = 0; i < errorCorrectLength; i++) {
+            a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0) );
+        }
+
+        return a;
+    },
+
+    getLengthInBits : function(mode, type) {
+
+        if (1 <= type && type < 10) {
+
+            // 1 - 9
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 10;
+            case QRMode.MODE_ALPHA_NUM  : return 9;
+            case QRMode.MODE_8BIT_BYTE  : return 8;
+            case QRMode.MODE_KANJI      : return 8;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 27) {
+
+            // 10 - 26
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 12;
+            case QRMode.MODE_ALPHA_NUM  : return 11;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 10;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 41) {
+
+            // 27 - 40
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 14;
+            case QRMode.MODE_ALPHA_NUM  : return 13;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 12;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else {
+            throw new Error("type:" + type);
+        }
+    },
+
+    getLostPoint : function(qrCode) {
+        
+        var moduleCount = qrCode.getModuleCount();
+        var lostPoint = 0;
+        var row = 0; 
+        var col = 0;
+
+        
+        // LEVEL1
+        
+        for (row = 0; row < moduleCount; row++) {
+
+            for (col = 0; col < moduleCount; col++) {
+
+                var sameCount = 0;
+                var dark = qrCode.isDark(row, col);
+
+                for (var r = -1; r <= 1; r++) {
+
+                    if (row + r < 0 || moduleCount <= row + r) {
+                        continue;
+                    }
+
+                    for (var c = -1; c <= 1; c++) {
+
+                        if (col + c < 0 || moduleCount <= col + c) {
+                            continue;
+                        }
+
+                        if (r === 0 && c === 0) {
+                            continue;
+                        }
+
+                        if (dark === qrCode.isDark(row + r, col + c) ) {
+                            sameCount++;
+                        }
+                    }
+                }
+
+                if (sameCount > 5) {
+                    lostPoint += (3 + sameCount - 5);
+                }
+            }
+        }
+
+        // LEVEL2
+
+        for (row = 0; row < moduleCount - 1; row++) {
+            for (col = 0; col < moduleCount - 1; col++) {
+                var count = 0;
+                if (qrCode.isDark(row,     col    ) ) count++;
+                if (qrCode.isDark(row + 1, col    ) ) count++;
+                if (qrCode.isDark(row,     col + 1) ) count++;
+                if (qrCode.isDark(row + 1, col + 1) ) count++;
+                if (count === 0 || count === 4) {
+                    lostPoint += 3;
+                }
+            }
+        }
+
+        // LEVEL3
+
+        for (row = 0; row < moduleCount; row++) {
+            for (col = 0; col < moduleCount - 6; col++) {
+                if (qrCode.isDark(row, col) && 
+                        !qrCode.isDark(row, col + 1) && 
+                         qrCode.isDark(row, col + 2) && 
+                         qrCode.isDark(row, col + 3) && 
+                         qrCode.isDark(row, col + 4) && 
+                        !qrCode.isDark(row, col + 5) && 
+                         qrCode.isDark(row, col + 6) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount - 6; row++) {
+                if (qrCode.isDark(row, col) &&
+                        !qrCode.isDark(row + 1, col) &&
+                         qrCode.isDark(row + 2, col) &&
+                         qrCode.isDark(row + 3, col) &&
+                         qrCode.isDark(row + 4, col) &&
+                        !qrCode.isDark(row + 5, col) &&
+                         qrCode.isDark(row + 6, col) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        // LEVEL4
+        
+        var darkCount = 0;
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount; row++) {
+                if (qrCode.isDark(row, col) ) {
+                    darkCount++;
+                }
+            }
+        }
+        
+        var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+        lostPoint += ratio * 10;
+
+        return lostPoint;       
+    }
+
+};
+
+module.exports = QRUtil;
+
+});
+__def('index',function(module,exports,require){
+//---------------------------------------------------------------------
+// QRCode for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//   http://www.opensource.org/licenses/mit-license.php
+//
+// The word "QR Code" is registered trademark of 
+// DENSO WAVE INCORPORATED
+//   http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+// Modified to work in node for this project (and some refactoring)
+//---------------------------------------------------------------------
+
+var QR8bitByte = require('./QR8bitByte');
+var QRUtil = require('./QRUtil');
+var QRPolynomial = require('./QRPolynomial');
+var QRRSBlock = require('./QRRSBlock');
+var QRBitBuffer = require('./QRBitBuffer');
+
+function QRCode(typeNumber, errorCorrectLevel) {
+	this.typeNumber = typeNumber;
+	this.errorCorrectLevel = errorCorrectLevel;
+	this.modules = null;
+	this.moduleCount = 0;
+	this.dataCache = null;
+	this.dataList = [];
+}
+
+QRCode.prototype = {
+	
+	addData : function(data) {
+		var newData = new QR8bitByte(data);
+		this.dataList.push(newData);
+		this.dataCache = null;
+	},
+	
+	isDark : function(row, col) {
+		if (row < 0 || this.moduleCount <= row || col < 0 || this.moduleCount <= col) {
+			throw new Error(row + "," + col);
+		}
+		return this.modules[row][col];
+	},
+
+	getModuleCount : function() {
+		return this.moduleCount;
+	},
+	
+	make : function() {
+		// Calculate automatically typeNumber if provided is < 1
+		if (this.typeNumber < 1 ){
+			var typeNumber = 1;
+			for (typeNumber = 1; typeNumber < 40; typeNumber++) {
+				var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
+
+				var buffer = new QRBitBuffer();
+				var totalDataCount = 0;
+				for (var i = 0; i < rsBlocks.length; i++) {
+					totalDataCount += rsBlocks[i].dataCount;
+				}
+
+				for (var x = 0; x < this.dataList.length; x++) {
+					var data = this.dataList[x];
+					buffer.put(data.mode, 4);
+					buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+					data.write(buffer);
+				}
+				if (buffer.getLengthInBits() <= totalDataCount * 8)
+					break;
+			}
+			this.typeNumber = typeNumber;
+		}
+		this.makeImpl(false, this.getBestMaskPattern() );
+	},
+	
+	makeImpl : function(test, maskPattern) {
+		
+		this.moduleCount = this.typeNumber * 4 + 17;
+		this.modules = new Array(this.moduleCount);
+		
+		for (var row = 0; row < this.moduleCount; row++) {
+			
+			this.modules[row] = new Array(this.moduleCount);
+			
+			for (var col = 0; col < this.moduleCount; col++) {
+				this.modules[row][col] = null;//(col + row) % 3;
+			}
+		}
+	
+		this.setupPositionProbePattern(0, 0);
+		this.setupPositionProbePattern(this.moduleCount - 7, 0);
+		this.setupPositionProbePattern(0, this.moduleCount - 7);
+		this.setupPositionAdjustPattern();
+		this.setupTimingPattern();
+		this.setupTypeInfo(test, maskPattern);
+		
+		if (this.typeNumber >= 7) {
+			this.setupTypeNumber(test);
+		}
+	
+		if (this.dataCache === null) {
+			this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
+		}
+	
+		this.mapData(this.dataCache, maskPattern);
+	},
+
+	setupPositionProbePattern : function(row, col)  {
+		
+		for (var r = -1; r <= 7; r++) {
+			
+			if (row + r <= -1 || this.moduleCount <= row + r) continue;
+			
+			for (var c = -1; c <= 7; c++) {
+				
+				if (col + c <= -1 || this.moduleCount <= col + c) continue;
+				
+				if ( (0 <= r && r <= 6 && (c === 0 || c === 6) ) || 
+                     (0 <= c && c <= 6 && (r === 0 || r === 6) ) || 
+                     (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+					this.modules[row + r][col + c] = true;
+				} else {
+					this.modules[row + r][col + c] = false;
+				}
+			}		
+		}		
+	},
+	
+	getBestMaskPattern : function() {
+	
+		var minLostPoint = 0;
+		var pattern = 0;
+	
+		for (var i = 0; i < 8; i++) {
+			
+			this.makeImpl(true, i);
+	
+			var lostPoint = QRUtil.getLostPoint(this);
+	
+			if (i === 0 || minLostPoint >  lostPoint) {
+				minLostPoint = lostPoint;
+				pattern = i;
+			}
+		}
+	
+		return pattern;
+	},
+	
+	createMovieClip : function(target_mc, instance_name, depth) {
+	
+		var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
+		var cs = 1;
+	
+		this.make();
+
+		for (var row = 0; row < this.modules.length; row++) {
+			
+			var y = row * cs;
+			
+			for (var col = 0; col < this.modules[row].length; col++) {
+	
+				var x = col * cs;
+				var dark = this.modules[row][col];
+			
+				if (dark) {
+					qr_mc.beginFill(0, 100);
+					qr_mc.moveTo(x, y);
+					qr_mc.lineTo(x + cs, y);
+					qr_mc.lineTo(x + cs, y + cs);
+					qr_mc.lineTo(x, y + cs);
+					qr_mc.endFill();
+				}
+			}
+		}
+		
+		return qr_mc;
+	},
+
+	setupTimingPattern : function() {
+		
+		for (var r = 8; r < this.moduleCount - 8; r++) {
+			if (this.modules[r][6] !== null) {
+				continue;
+			}
+			this.modules[r][6] = (r % 2 === 0);
+		}
+	
+		for (var c = 8; c < this.moduleCount - 8; c++) {
+			if (this.modules[6][c] !== null) {
+				continue;
+			}
+			this.modules[6][c] = (c % 2 === 0);
+		}
+	},
+	
+	setupPositionAdjustPattern : function() {
+	
+		var pos = QRUtil.getPatternPosition(this.typeNumber);
+		
+		for (var i = 0; i < pos.length; i++) {
+		
+			for (var j = 0; j < pos.length; j++) {
+			
+				var row = pos[i];
+				var col = pos[j];
+				
+				if (this.modules[row][col] !== null) {
+					continue;
+				}
+				
+				for (var r = -2; r <= 2; r++) {
+				
+					for (var c = -2; c <= 2; c++) {
+					
+						if (Math.abs(r) === 2 || 
+                            Math.abs(c) === 2 ||
+                            (r === 0 && c === 0) ) {
+							this.modules[row + r][col + c] = true;
+						} else {
+							this.modules[row + r][col + c] = false;
+						}
+					}
+				}
+			}
+		}
+	},
+	
+	setupTypeNumber : function(test) {
+	
+		var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+        var mod;
+	
+		for (var i = 0; i < 18; i++) {
+			mod = (!test && ( (bits >> i) & 1) === 1);
+			this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+		}
+	
+		for (var x = 0; x < 18; x++) {
+			mod = (!test && ( (bits >> x) & 1) === 1);
+			this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
+		}
+	},
+	
+	setupTypeInfo : function(test, maskPattern) {
+	
+		var data = (this.errorCorrectLevel << 3) | maskPattern;
+		var bits = QRUtil.getBCHTypeInfo(data);
+        var mod;
+	
+		// vertical		
+		for (var v = 0; v < 15; v++) {
+	
+			mod = (!test && ( (bits >> v) & 1) === 1);
+	
+			if (v < 6) {
+				this.modules[v][8] = mod;
+			} else if (v < 8) {
+				this.modules[v + 1][8] = mod;
+			} else {
+				this.modules[this.moduleCount - 15 + v][8] = mod;
+			}
+		}
+	
+		// horizontal
+		for (var h = 0; h < 15; h++) {
+	
+			mod = (!test && ( (bits >> h) & 1) === 1);
+			
+			if (h < 8) {
+				this.modules[8][this.moduleCount - h - 1] = mod;
+			} else if (h < 9) {
+				this.modules[8][15 - h - 1 + 1] = mod;
+			} else {
+				this.modules[8][15 - h - 1] = mod;
+			}
+		}
+	
+		// fixed module
+		this.modules[this.moduleCount - 8][8] = (!test);
+	
+	},
+	
+	mapData : function(data, maskPattern) {
+		
+		var inc = -1;
+		var row = this.moduleCount - 1;
+		var bitIndex = 7;
+		var byteIndex = 0;
+		
+		for (var col = this.moduleCount - 1; col > 0; col -= 2) {
+	
+			if (col === 6) col--;
+	
+			while (true) {
+	
+				for (var c = 0; c < 2; c++) {
+					
+					if (this.modules[row][col - c] === null) {
+						
+						var dark = false;
+	
+						if (byteIndex < data.length) {
+							dark = ( ( (data[byteIndex] >>> bitIndex) & 1) === 1);
+						}
+	
+						var mask = QRUtil.getMask(maskPattern, row, col - c);
+	
+						if (mask) {
+							dark = !dark;
+						}
+						
+						this.modules[row][col - c] = dark;
+						bitIndex--;
+	
+						if (bitIndex === -1) {
+							byteIndex++;
+							bitIndex = 7;
+						}
+					}
+				}
+								
+				row += inc;
+	
+				if (row < 0 || this.moduleCount <= row) {
+					row -= inc;
+					inc = -inc;
+					break;
+				}
+			}
+		}
+		
+	}
+
+};
+
+QRCode.PAD0 = 0xEC;
+QRCode.PAD1 = 0x11;
+
+QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
+	
+	var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
+	
+	var buffer = new QRBitBuffer();
+	
+	for (var i = 0; i < dataList.length; i++) {
+		var data = dataList[i];
+		buffer.put(data.mode, 4);
+		buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+		data.write(buffer);
+	}
+
+	// calc num max data.
+	var totalDataCount = 0;
+	for (var x = 0; x < rsBlocks.length; x++) {
+		totalDataCount += rsBlocks[x].dataCount;
+	}
+
+	if (buffer.getLengthInBits() > totalDataCount * 8) {
+		throw new Error("code length overflow. (" + 
+            buffer.getLengthInBits() + 
+            ">" +  
+            totalDataCount * 8 + 
+            ")");
+	}
+
+	// end code
+	if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+		buffer.put(0, 4);
+	}
+
+	// padding
+	while (buffer.getLengthInBits() % 8 !== 0) {
+		buffer.putBit(false);
+	}
+
+	// padding
+	while (true) {
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD0, 8);
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD1, 8);
+	}
+
+	return QRCode.createBytes(buffer, rsBlocks);
+};
+
+QRCode.createBytes = function(buffer, rsBlocks) {
+
+	var offset = 0;
+	
+	var maxDcCount = 0;
+	var maxEcCount = 0;
+	
+	var dcdata = new Array(rsBlocks.length);
+	var ecdata = new Array(rsBlocks.length);
+	
+	for (var r = 0; r < rsBlocks.length; r++) {
+
+		var dcCount = rsBlocks[r].dataCount;
+		var ecCount = rsBlocks[r].totalCount - dcCount;
+
+		maxDcCount = Math.max(maxDcCount, dcCount);
+		maxEcCount = Math.max(maxEcCount, ecCount);
+		
+		dcdata[r] = new Array(dcCount);
+		
+		for (var i = 0; i < dcdata[r].length; i++) {
+			dcdata[r][i] = 0xff & buffer.buffer[i + offset];
+		}
+		offset += dcCount;
+		
+		var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+		var rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+		var modPoly = rawPoly.mod(rsPoly);
+		ecdata[r] = new Array(rsPoly.getLength() - 1);
+		for (var x = 0; x < ecdata[r].length; x++) {
+            var modIndex = x + modPoly.getLength() - ecdata[r].length;
+			ecdata[r][x] = (modIndex >= 0)? modPoly.get(modIndex) : 0;
+		}
+
+	}
+	
+	var totalCodeCount = 0;
+	for (var y = 0; y < rsBlocks.length; y++) {
+		totalCodeCount += rsBlocks[y].totalCount;
+	}
+
+	var data = new Array(totalCodeCount);
+	var index = 0;
+
+	for (var z = 0; z < maxDcCount; z++) {
+		for (var s = 0; s < rsBlocks.length; s++) {
+			if (z < dcdata[s].length) {
+				data[index++] = dcdata[s][z];
+			}
+		}
+	}
+
+	for (var xx = 0; xx < maxEcCount; xx++) {
+		for (var t = 0; t < rsBlocks.length; t++) {
+			if (xx < ecdata[t].length) {
+				data[index++] = ecdata[t][xx];
+			}
+		}
+	}
+
+	return data;
+
+};
+
+module.exports = QRCode;
+
+});
+window.QRCodeModel=__m['index'];
+window.QRErrorCorrectLevel=__m['QRErrorCorrectLevel'];
+})();
+</script>
+<script>
+/* =======================================================================
+   1) PROFILE  — structure only. Wording lives in the translations below.
+   ======================================================================= */
+const PROFILE = {
+  name: "Harrison",
+  url: "https://harrisonallergies.tiiny.site/",   // hosted card — QR codes open this (with the chosen language)
+  // ⚠ flags for the meal builder (same order in every language):
+  sideWarn: [false, false, true, true, true, true],   // potatoes, rice, pasta, risotto, bread, fries
+  vegWarn:  [false, true,  false, false, false, false] // mixed veg, green salad, tomato, cucumber, carrots, broccoli
+};
+
+let LANGS = ["en","no","sv","es","th","id"];        // languages (editable in-app)
+let FLAGS = {en:"🇬🇧", no:"🇳🇴", sv:"🇸🇪", es:"🇪🇸", th:"🇹🇭", id:"🇮🇩"};
+
+/* =======================================================================
+   2) TRANSLATIONS  — copy a block to add a language.
+      Lists must keep the SAME order/length across every language.
+   ======================================================================= */
+let T = {
+  en:{ langName:"English",
+    barSub:"Severe allergy card",
+    alarmBig:"SEVERE FOOD ALLERGY", alarmSub:"Anaphylaxis · life-threatening",
+    intro:"My name is Harrison (born 2012). I have severe, life-threatening food allergies.",
+    traces:"Even tiny amounts or traces can cause a life-threatening reaction.",
+    allergicTo:"I am allergic to", crossLabel:"Cross-contamination is dangerous",
+    crossBody:"Please use clean hands, surfaces, utensils, oil, pans and grills. Even a trace can cause a severe reaction.",
+    catchAll:"In any form — oils, flours, proteins, lecithin (E322) — and \u201Cmay contain\u201D traces.",
+    hiddenTitle:"Often hidden in", enjoyTitle:"Foods I enjoy — plain & safely prepared",
+    checkPlease:"Please check all ingredients carefully before preparing my food.",
+    thanks:"Thank you very much for your help and understanding.",
+    emTitle:"In an emergency",
+    emStep1:"I carry an adrenaline auto-injector (EpiPen).",
+    emStep2:"If I react, help me use it right away.",
+    emStep3:"Call an ambulance immediately.", emSay:"Say: ANAPHYLAXIS",
+    tabCard:"Allergies", tabHidden:"Hidden in", tabEnjoy:"I enjoy", tabOrder:"My order", tabEmerg:"Emergency", tabShare:"Share",
+    orderTitle:"What I'd like to eat",
+    orderIntro:"Harrison would like to order — only if it can be made safely and plain, with no sauces, stock or seasoning blends, and no cross-contamination:",
+    gMain:"Main", gSide:"Side", gVeg:"Vegetables", gSpice:"Spice",
+    orderHead:"Please show this to the kitchen", orderEmpty:"Nothing selected yet.",
+    orderWarn:"⚠ items often contain my allergens — please confirm every ingredient.",
+    shareTitle:"Share with the kitchen", shareBody:"Staff can scan this to open my allergy information on their own phone.",
+    shareLangNote:"This QR is in the language shown above.", copyBtn:"Copy text instead", copied:"Copied!", printBtn:"Print a paper card",
+    infoTitle:"How to use this", showKitchen:"Show the kitchen",
+    allergens:["Soy / soya","Peanuts","Peas","Lentils","Beans","Chickpeas","Pine nuts"],
+    hidden:["Mayonnaise","Stock, broth, bouillon & seasoning powders","Chocolate","Bread","Sausages & hot-dog buns","Burger buns","Pizza dough & flour","Pasta (fresh & dried)","Sauces & marinades","Kecap manis (sweet soy sauce)"],
+    enjoy:["Plain beef","Plain chicken","Plain pork","Potatoes","Rice","Vegetables","Spicy food","Plain meat (no sauces or mixes)"],
+    mProteins:["Beef","Chicken","Pork","Fish","Lamb","Egg"],
+    mSides:["Potatoes","Rice","Pasta","Risotto","Bread","Fries"],
+    mVeg:["Mixed vegetables","Green salad","Tomato","Cucumber","Carrots","Broccoli"],
+    mSpice:["Mild","Medium","Hot","Extra hot"]
+  },
+  no:{ langName:"Norsk",
+    barSub:"Alvorlig allergikort",
+    alarmBig:"ALVORLIG MATALLERGI", alarmSub:"Anafylaksi · livstruende",
+    intro:"Jeg heter Harrison (født 2012). Jeg har alvorlig, livstruende matallergi.",
+    traces:"Selv små mengder eller spor kan utløse en livstruende reaksjon.",
+    allergicTo:"Jeg er allergisk mot", crossLabel:"Krysskontaminering er farlig",
+    crossBody:"Bruk rene hender, overflater, redskaper, olje, panner og grill. Selv et spor kan gi en alvorlig reaksjon.",
+    catchAll:"I enhver form — oljer, mel, proteiner, lecitin (E322) — og spor / «kan inneholde».",
+    hiddenTitle:"Ofte skjult i", enjoyTitle:"Mat jeg liker — enkel og trygt tilberedt",
+    checkPlease:"Vennligst sjekk alle ingredienser nøye før du tilbereder maten min.",
+    thanks:"Tusen takk for hjelpen og forståelsen.",
+    emTitle:"I et nødstilfelle",
+    emStep1:"Jeg har en adrenalin-autoinjektor (EpiPen).",
+    emStep2:"Hvis jeg reagerer, hjelp meg å bruke den med en gang.",
+    emStep3:"Ring ambulanse umiddelbart.", emSay:"Si: ANAFYLAKSI",
+    tabCard:"Allergier", tabHidden:"Skjult i", tabEnjoy:"Jeg liker", tabOrder:"Bestilling", tabEmerg:"Nødhjelp", tabShare:"Del",
+    orderTitle:"Hva jeg vil spise",
+    orderIntro:"Harrison vil gjerne bestille — bare hvis det kan lages trygt og enkelt, uten sauser, kraft eller krydderblandinger, og uten krysskontaminering:",
+    gMain:"Hovedrett", gSide:"Tilbehør", gVeg:"Grønnsaker", gSpice:"Krydret",
+    orderHead:"Vis dette til kjøkkenet", orderEmpty:"Ingenting valgt ennå.",
+    orderWarn:"⚠ inneholder ofte allergenene mine — bekreft hver ingrediens.",
+    shareTitle:"Del med kjøkkenet", shareBody:"Personalet kan skanne dette for å åpne allergiinformasjonen min på sin egen telefon.",
+    shareLangNote:"Denne QR-koden er på språket vist over.", copyBtn:"Kopier tekst i stedet", copied:"Kopiert!", printBtn:"Skriv ut et papirkort",
+    infoTitle:"Slik bruker du dette", showKitchen:"Vis kjøkkenet",
+    allergens:["Soya","Peanøtter","Erter","Linser","Bønner","Kikerter","Pinjekjerner"],
+    hidden:["Majones","Buljong, kraft og krydderblandinger","Sjokolade","Brød","Pølser og pølsebrød","Hamburgerbrød","Pizzadeig og -mel","Pasta (fersk og tørket)","Sauser og marinader","Kecap manis (søt soyasaus)"],
+    enjoy:["Rent storfekjøtt","Ren kylling","Rent svinekjøtt","Poteter","Ris","Grønnsaker","Krydret mat","Rent kjøtt (uten sauser eller blandinger)"],
+    mProteins:["Storfekjøtt","Kylling","Svinekjøtt","Fisk","Lam","Egg"],
+    mSides:["Poteter","Ris","Pasta","Risotto","Brød","Pommes frites"],
+    mVeg:["Blandede grønnsaker","Grønn salat","Tomat","Agurk","Gulrøtter","Brokkoli"],
+    mSpice:["Mild","Middels","Sterk","Ekstra sterk"]
+  },
+  sv:{ langName:"Svenska",
+    barSub:"Allvarligt allergikort",
+    alarmBig:"ALLVARLIG MATALLERGI", alarmSub:"Anafylaxi · livshotande",
+    intro:"Jag heter Harrison (född 2012). Jag har allvarlig, livshotande matallergi.",
+    traces:"Även mycket små mängder eller spår kan orsaka en livshotande reaktion.",
+    allergicTo:"Jag är allergisk mot", crossLabel:"Korskontaminering är farlig",
+    crossBody:"Använd rena händer, ytor, redskap, olja, kastruller och grill. Även ett spår kan ge en allvarlig reaktion.",
+    catchAll:"I alla former — oljor, mjöl, proteiner, lecitin (E322) — och spår / ”kan innehålla”.",
+    hiddenTitle:"Ofta dolt i", enjoyTitle:"Mat jag gillar — enkel och säkert tillagad",
+    checkPlease:"Kontrollera alla ingredienser noga innan du lagar min mat.",
+    thanks:"Tack så mycket för din hjälp och förståelse.",
+    emTitle:"I en nödsituation",
+    emStep1:"Jag har en adrenalinpenna (EpiPen).",
+    emStep2:"Om jag reagerar, hjälp mig att använda den genast.",
+    emStep3:"Ring ambulans omedelbart.", emSay:"Säg: ANAFYLAXI",
+    tabCard:"Allergier", tabHidden:"Dolt i", tabEnjoy:"Jag gillar", tabOrder:"Beställning", tabEmerg:"Nödhjälp", tabShare:"Dela",
+    orderTitle:"Vad jag vill äta",
+    orderIntro:"Harrison vill gärna beställa — endast om det kan lagas säkert och enkelt, utan såser, buljong eller kryddblandningar, och utan korskontaminering:",
+    gMain:"Huvudrätt", gSide:"Tillbehör", gVeg:"Grönsaker", gSpice:"Kryddstark",
+    orderHead:"Visa detta för köket", orderEmpty:"Inget valt ännu.",
+    orderWarn:"⚠ innehåller ofta mina allergener — bekräfta varje ingrediens.",
+    shareTitle:"Dela med köket", shareBody:"Personalen kan skanna detta för att öppna min allergiinformation på sin egen telefon.",
+    shareLangNote:"Denna QR-kod är på språket som visas ovan.", copyBtn:"Kopiera text istället", copied:"Kopierat!", printBtn:"Skriv ut ett papperskort",
+    infoTitle:"Så här använder du detta", showKitchen:"Visa köket",
+    allergens:["Soja","Jordnötter","Ärtor","Linser","Bönor","Kikärter","Pinjenötter"],
+    hidden:["Majonnäs","Buljong, fond och kryddblandningar","Choklad","Bröd","Korv och korvbröd","Hamburgerbröd","Pizzadeg och -mjöl","Pasta (färsk och torkad)","Såser och marinader","Kecap manis (söt sojasås)"],
+    enjoy:["Rent nötkött","Ren kyckling","Rent fläskkött","Potatis","Ris","Grönsaker","Kryddstark mat","Rent kött (utan såser eller blandningar)"],
+    mProteins:["Nötkött","Kyckling","Fläskkött","Fisk","Lamm","Ägg"],
+    mSides:["Potatis","Ris","Pasta","Risotto","Bröd","Pommes frites"],
+    mVeg:["Blandade grönsaker","Grön sallad","Tomat","Gurka","Morötter","Broccoli"],
+    mSpice:["Mild","Medel","Stark","Extra stark"]
+  },
+  es:{ langName:"Español",
+    barSub:"Tarjeta de alergia grave",
+    alarmBig:"ALERGIA ALIMENTARIA GRAVE", alarmSub:"Anafilaxia · puede ser mortal",
+    intro:"Me llamo Harrison (nacido en 2012). Tengo alergias alimentarias graves y potencialmente mortales.",
+    traces:"Incluso cantidades muy pequeñas o trazas pueden provocar una reacción mortal.",
+    allergicTo:"Soy alérgico a", crossLabel:"La contaminación cruzada es peligrosa",
+    crossBody:"Use manos, superficies, utensilios, aceite, sartenes y planchas limpios. Incluso una traza puede causar una reacción grave.",
+    catchAll:"En cualquier forma — aceites, harinas, proteínas, lecitina (E322) — y trazas / «puede contener».",
+    hiddenTitle:"A menudo oculto en", enjoyTitle:"Alimentos que disfruto — sencillos y seguros",
+    checkPlease:"Por favor, revise todos los ingredientes con cuidado antes de preparar mi comida.",
+    thanks:"Muchas gracias por su ayuda y comprensión.",
+    emTitle:"En una emergencia",
+    emStep1:"Llevo un autoinyector de adrenalina (EpiPen).",
+    emStep2:"Si tengo una reacción, ayúdeme a usarlo de inmediato.",
+    emStep3:"Llame a una ambulancia de inmediato.", emSay:"Diga: ANAFILAXIA",
+    tabCard:"Alergias", tabHidden:"Oculto en", tabEnjoy:"Me gusta", tabOrder:"Mi pedido", tabEmerg:"Emergencia", tabShare:"Compartir",
+    orderTitle:"Lo que me gustaría comer",
+    orderIntro:"Harrison desea pedir — solo si se puede preparar de forma segura y sencilla, sin salsas, caldos ni mezclas de especias, y sin contaminación cruzada:",
+    gMain:"Principal", gSide:"Acompañamiento", gVeg:"Verduras", gSpice:"Picante",
+    orderHead:"Muestre esto a la cocina", orderEmpty:"Nada seleccionado todavía.",
+    orderWarn:"⚠ suelen contener mis alérgenos — confirme cada ingrediente.",
+    shareTitle:"Compartir con la cocina", shareBody:"El personal puede escanear esto para abrir mi información de alergias en su propio teléfono.",
+    shareLangNote:"Este código QR está en el idioma mostrado arriba.", copyBtn:"Copiar el texto", copied:"¡Copiado!", printBtn:"Imprimir una tarjeta",
+    infoTitle:"Cómo usar esto", showKitchen:"Mostrar a la cocina",
+    allergens:["Soja","Cacahuetes","Guisantes","Lentejas","Alubias (judías)","Garbanzos","Piñones"],
+    hidden:["Mayonesa","Caldo, fondo y mezclas de especias","Chocolate","Pan","Salchichas y pan de perrito","Pan de hamburguesa","Masa y harina de pizza","Pasta (fresca y seca)","Salsas y marinados","Kecap manis (salsa de soja dulce)"],
+    enjoy:["Ternera sin nada","Pollo sin nada","Cerdo sin nada","Patatas","Arroz","Verduras","Comida picante","Carne sola (sin salsas ni mezclas)"],
+    mProteins:["Ternera","Pollo","Cerdo","Pescado","Cordero","Huevo"],
+    mSides:["Patatas","Arroz","Pasta","Risotto","Pan","Patatas fritas"],
+    mVeg:["Verduras variadas","Ensalada verde","Tomate","Pepino","Zanahorias","Brócoli"],
+    mSpice:["Suave","Medio","Picante","Muy picante"]
+  },
+  th:{ langName:"ไทย",
+    barSub:"บัตรแพ้อาหารรุนแรง",
+    alarmBig:"แพ้อาหารรุนแรง", alarmSub:"ภาวะภูมิแพ้รุนแรง · อันตรายถึงชีวิต",
+    intro:"ผมชื่อ Harrison (เกิดปี 2012) ผมแพ้อาหารอย่างรุนแรงและอาจถึงแก่ชีวิต",
+    traces:"แม้เพียงปริมาณเล็กน้อยหรือร่องรอยก็อาจทำให้เกิดอาการแพ้รุนแรงถึงชีวิตได้",
+    allergicTo:"ผมแพ้สิ่งต่อไปนี้", crossLabel:"การปนเปื้อนข้ามเป็นอันตราย",
+    crossBody:"กรุณาใช้มือ พื้นผิว อุปกรณ์ น้ำมัน กระทะ และเตาย่างที่สะอาด แม้เพียงร่องรอยก็อาจทำให้เกิดอาการแพ้รุนแรงได้",
+    catchAll:"ในทุกรูปแบบ — น้ำมัน แป้ง โปรตีน เลซิติน (E322) — และร่องรอยปนเปื้อน",
+    hiddenTitle:"มักซ่อนอยู่ใน", enjoyTitle:"อาหารที่ผมทานได้ — ปรุงแบบเรียบง่ายและปลอดภัย",
+    checkPlease:"กรุณาตรวจสอบส่วนผสมทั้งหมดอย่างละเอียดก่อนปรุงอาหารให้ผม",
+    thanks:"ขอบคุณมากสำหรับความช่วยเหลือและความเข้าใจ",
+    emTitle:"ในกรณีฉุกเฉิน",
+    emStep1:"ผมมีปากกาฉีดอะดรีนาลีน (EpiPen)",
+    emStep2:"หากผมมีอาการแพ้ กรุณาช่วยผมใช้ทันที",
+    emStep3:"โทรเรียกรถพยาบาลทันที", emSay:"บอกว่า: ANAPHYLAXIS (แพ้รุนแรง)",
+    tabCard:"ภูมิแพ้", tabHidden:"ซ่อนอยู่ใน", tabEnjoy:"ผมทานได้", tabOrder:"สั่งอาหาร", tabEmerg:"ฉุกเฉิน", tabShare:"แชร์",
+    orderTitle:"สิ่งที่ผมอยากทาน",
+    orderIntro:"Harrison ขอสั่ง — เฉพาะเมื่อปรุงได้อย่างปลอดภัยและเรียบง่าย ไม่มีซอส น้ำสต๊อก หรือเครื่องปรุงผสม และไม่มีการปนเปื้อนข้าม:",
+    gMain:"จานหลัก", gSide:"เครื่องเคียง", gVeg:"ผัก", gSpice:"ความเผ็ด",
+    orderHead:"กรุณาแสดงสิ่งนี้ให้ครัว", orderEmpty:"ยังไม่ได้เลือก",
+    orderWarn:"⚠ มักมีสารก่อภูมิแพ้ของผม — กรุณายืนยันทุกส่วนผสม",
+    shareTitle:"แชร์กับครัว", shareBody:"พนักงานสามารถสแกนเพื่อเปิดข้อมูลการแพ้อาหารของผมบนโทรศัพท์ของตนเอง",
+    shareLangNote:"QR นี้เป็นภาษาที่แสดงด้านบน", copyBtn:"คัดลอกข้อความแทน", copied:"คัดลอกแล้ว!", printBtn:"พิมพ์บัตรกระดาษ",
+    infoTitle:"วิธีใช้งาน", showKitchen:"แสดงให้ครัว",
+    allergens:["ถั่วเหลือง (soy)","ถั่วลิสง (peanut)","ถั่วลันเตา (peas)","ถั่วเลนทิล (lentils)","ถั่ว (beans)","ถั่วชิกพี (chickpeas)","เมล็ดสน (pine nuts)"],
+    hidden:["มายองเนส","น้ำสต๊อก ซุปก้อน และผงปรุงรส","ช็อกโกแลต","ขนมปัง","ไส้กรอกและขนมปังฮอทดอก","ขนมปังเบอร์เกอร์","แป้งและโดพิซซ่า","พาสต้า (สดและแห้ง)","ซอสและน้ำหมัก","ซีอิ๊วหวาน (Kecap manis)"],
+    enjoy:["เนื้อวัวล้วน","ไก่ล้วน","หมูล้วน","มันฝรั่ง","ข้าว","ผัก","อาหารรสเผ็ด","เนื้อสัตว์ล้วน (ไม่มีซอสหรือส่วนผสม)"],
+    mProteins:["เนื้อวัว","ไก่","หมู","ปลา","เนื้อแกะ","ไข่"],
+    mSides:["มันฝรั่ง","ข้าว","พาสต้า","ริซอตโต้","ขนมปัง","เฟรนช์ฟรายส์"],
+    mVeg:["ผักรวม","สลัดผัก","มะเขือเทศ","แตงกวา","แครอท","บรอกโคลี"],
+    mSpice:["ไม่เผ็ด","เผ็ดปานกลาง","เผ็ด","เผ็ดมาก"]
+  },
+  id:{ langName:"Bahasa Indonesia",
+    barSub:"Kartu alergi parah",
+    alarmBig:"ALERGI MAKANAN PARAH", alarmSub:"Anafilaksis · mengancam jiwa",
+    intro:"Nama saya Harrison (lahir 2012). Saya memiliki alergi makanan parah yang mengancam jiwa.",
+    traces:"Bahkan jumlah yang sangat kecil atau jejak pun dapat menyebabkan reaksi yang mengancam jiwa.",
+    allergicTo:"Saya alergi terhadap", crossLabel:"Kontaminasi silang berbahaya",
+    crossBody:"Mohon gunakan tangan, permukaan, peralatan, minyak, wajan, dan panggangan yang bersih. Sedikit jejak pun dapat menyebabkan reaksi parah.",
+    catchAll:"Dalam segala bentuk — minyak, tepung, protein, lesitin (E322) — dan jejak / «mungkin mengandung».",
+    hiddenTitle:"Sering tersembunyi dalam", enjoyTitle:"Makanan yang saya sukai — sederhana & aman",
+    checkPlease:"Mohon periksa semua bahan dengan teliti sebelum menyiapkan makanan saya.",
+    thanks:"Terima kasih banyak atas bantuan dan pengertian Anda.",
+    emTitle:"Dalam keadaan darurat",
+    emStep1:"Saya membawa pena suntik adrenalin (EpiPen).",
+    emStep2:"Jika saya bereaksi, bantu saya menggunakannya segera.",
+    emStep3:"Segera panggil ambulans.", emSay:"Katakan: ANAFILAKSIS",
+    tabCard:"Alergi", tabHidden:"Tersembunyi", tabEnjoy:"Saya suka", tabOrder:"Pesanan", tabEmerg:"Darurat", tabShare:"Bagikan",
+    orderTitle:"Yang ingin saya makan",
+    orderIntro:"Harrison ingin memesan — hanya jika dapat dibuat dengan aman dan sederhana, tanpa saus, kaldu, atau campuran bumbu, dan tanpa kontaminasi silang:",
+    gMain:"Utama", gSide:"Pendamping", gVeg:"Sayuran", gSpice:"Pedas",
+    orderHead:"Tunjukkan ini ke dapur", orderEmpty:"Belum ada yang dipilih.",
+    orderWarn:"⚠ sering mengandung alergen saya — mohon konfirmasi setiap bahan.",
+    shareTitle:"Bagikan dengan dapur", shareBody:"Staf dapat memindai ini untuk membuka informasi alergi saya di ponsel mereka sendiri.",
+    shareLangNote:"QR ini dalam bahasa yang ditampilkan di atas.", copyBtn:"Salin teks saja", copied:"Tersalin!", printBtn:"Cetak kartu kertas",
+    infoTitle:"Cara menggunakan", showKitchen:"Tunjukkan ke dapur",
+    allergens:["Kedelai","Kacang tanah","Kacang polong","Lentil","Kacang-kacangan","Kacang Arab (chickpea)","Kacang pinus"],
+    hidden:["Mayones","Kaldu, kaldu blok, dan bumbu bubuk","Cokelat","Roti","Sosis dan roti hot dog","Roti burger","Adonan dan tepung pizza","Pasta (segar dan kering)","Saus dan bumbu marinasi","Kecap manis"],
+    enjoy:["Daging sapi polos","Ayam polos","Daging babi polos","Kentang","Nasi","Sayuran","Makanan pedas","Daging polos (tanpa saus atau campuran)"],
+    mProteins:["Daging sapi","Ayam","Daging babi","Ikan","Daging domba","Telur"],
+    mSides:["Kentang","Nasi","Pasta","Risotto","Roti","Kentang goreng"],
+    mVeg:["Sayuran campur","Salad hijau","Tomat","Mentimun","Wortel","Brokoli"],
+    mSpice:["Tidak pedas","Sedang","Pedas","Sangat pedas"]
+  }
+};
+
+/* ---- Arrival-card strings (added to every language; clones inherit them) ---- */
+const ARRIVAL = {
+  en:{t:"Scan on arrival", n:"Reception or waiting staff can scan this for my allergies in the language shown above."},
+  no:{t:"Skann ved ankomst", n:"Resepsjon eller servitør kan skanne dette for allergiene mine på språket vist over."},
+  sv:{t:"Skanna vid ankomst", n:"Reception eller serveringspersonal kan skanna detta för mina allergier på språket som visas ovan."},
+  es:{t:"Escanee al llegar", n:"Recepción o el personal de sala puede escanear esto para ver mis alergias en el idioma mostrado arriba."},
+  th:{t:"สแกนเมื่อมาถึง", n:"พนักงานต้อนรับหรือพนักงานเสิร์ฟสามารถสแกนเพื่อดูข้อมูลการแพ้ของผมในภาษาที่แสดงด้านบน"},
+  id:{t:"Pindai saat tiba", n:"Resepsionis atau pelayan dapat memindai ini untuk melihat alergi saya dalam bahasa yang ditampilkan di atas."}
+};
+Object.keys(ARRIVAL).forEach(l=>{ if(T[l]){ T[l].arrivalTitle=ARRIVAL[l].t; T[l].arrivalNote=ARRIVAL[l].n; } });
+
+/* ---- Kitchen order-QR strings (added to every language) ---- */
+const ORDERQR = {
+  en:{t:"Order QR for the kitchen", n:"Scan to send this order and my allergies to the kitchen, in the language above."},
+  no:{t:"Bestillings-QR for kjøkkenet", n:"Skann for å sende denne bestillingen og allergiene mine til kjøkkenet, på språket over."},
+  sv:{t:"Beställnings-QR för köket", n:"Skanna för att skicka denna beställning och mina allergier till köket, på språket ovan."},
+  es:{t:"QR de pedido para la cocina", n:"Escanee para enviar este pedido y mis alergias a la cocina, en el idioma de arriba."},
+  th:{t:"QR คำสั่งอาหารสำหรับครัว", n:"สแกนเพื่อส่งคำสั่งอาหารนี้และข้อมูลการแพ้ของผมไปยังครัว ในภาษาด้านบน"},
+  id:{t:"QR pesanan untuk dapur", n:"Pindai untuk mengirim pesanan ini dan alergi saya ke dapur, dalam bahasa di atas."}
+};
+Object.keys(ORDERQR).forEach(l=>{ if(T[l]){ T[l].orderQrTitle=ORDERQR[l].t; T[l].orderQrNote=ORDERQR[l].n; } });
+
+/* ---- Full-screen "show staff" heading ---- */
+const SCANME = { en:"Scan for my allergies", no:"Skann for allergiene mine", sv:"Skanna för mina allergier", es:"Escanee mis alergias", th:"สแกนเพื่อดูข้อมูลการแพ้ของผม", id:"Pindai untuk alergi saya" };
+Object.keys(SCANME).forEach(l=>{ if(T[l]) T[l].scanMe=SCANME[l]; });
+
+/* ---- Info-tab copy stays in English (for the parents, not staff) ---- */
+const INFO_HTML = `
+  <div class="warnbox">Please have a native speaker or Harrison's allergy doctor confirm any language before you rely on it. Translations are a communication aid, not a guarantee.</div>
+  <h3>Showing staff</h3>
+  <p>Tap the language button (top right) and choose the staff member's language. Hand them the phone — the <b>Allergies</b> and <b>Emergency</b> tabs work with no internet.</p>
+  <h3>Two QR codes</h3>
+  <p><b>1 · On arrival</b> — the QR on the <b>Allergies</b> tab gives reception or waiting staff his allergies. <b>2 · Ordering</b> — pick his meal on <b>My order</b> and a second QR appears with the order and his allergies for the kitchen.</p>
+  <h3>Make the QR work on any phone</h3>
+  <p>The QR now generates fully offline — no internet needed. By default it carries a short allergy text. For the smoothest result on a stranger's phone, you can host this single file for free — drag it onto <b>netlify.com/drop</b> — then paste the link into <b>Web link</b> on the gear page. The QR then opens the live card on the staff's phone in the chosen language. Either way, you can always just hand staff the phone.</p>
+  <h3>Editing the card</h3>
+  <p>Tap the <b>gear</b> (top right) to add allergens, "often found in" items, foods he likes, meal options, or new languages. Changes save on this device — use <b>Back up</b> to keep a copy or move to another phone.</p>
+  <h3>Ordering food</h3>
+  <p>Use <b>My order</b> to pick what Harrison wants. Items marked ⚠ commonly contain his allergens — they're allowed only if the kitchen confirms every ingredient.</p>
+  <h3>Keep it handy</h3>
+  <p>In your browser menu choose <b>Add to Home Screen</b> so it opens like an app. To get one permanent QR for all languages, host this single file free (e.g. Netlify Drop or GitHub Pages) and make a QR of that link.</p>
+`;
+
+/* =======================================================================
+   App logic
+   ======================================================================= */
+let lang = "en";
+const order = { main:new Set(), side:new Set(), veg:new Set(), spice:new Set() };
+let activeTab = "card";
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+const TABS = [
+  ["card","tabCard", '<path d="M4 5h16v14H4z"/><path d="M4 9h16"/>'],
+  ["enjoy","tabEnjoy", '<path d="M5 3v7M8 3v7M5 10a3 3 0 0 0 3-3M6.5 10v11M18 3c-2 0-3 2-3 5s1 4 3 4 3-1 3-4-1-5-3-5zM18 16v5"/>'],
+  ["order","tabOrder", '<path d="M3 6h18M3 12h18M3 18h12"/>'],
+  ["emerg","tabEmerg", '<path d="M12 2 3 7v6c0 5 4 8 9 9 5-1 9-4 9-9V7z"/><path d="M12 8v5M12 16h.01"/>'],
+  ["share","tabShare", '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM20 14v6M17 20h3"/>']
+];
+
+function renderNav(){
+  $("#tabs").innerHTML = TABS.map(([id,key,ic])=>`
+    <button class="${activeTab===id?'on':''}" onclick="go('${id}')" aria-label="${esc(T[lang][key])}">
+      <svg class="ic em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>
+      <span class="tl">${esc(T[lang][key])}</span>
+    </button>`).join("");
+}
+
+function go(tab){ activeTab=tab; editor={open:false}; render(); window.scrollTo?.(0,0); $("#main").scrollTop=0; }
+
+function chips(items, cls=""){ return `<div class="chips">${items.map(i=>`<span class="chip ${cls}">${esc(i)}</span>`).join("")}</div>`; }
+function rows(items, safe=false){ return `<ul class="rowlist">${items.map(i=>`<li><span class="dot ${safe?'safe':''}"></span><span>${esc(i)}</span></li>`).join("")}</ul>`; }
+
+function viewCard(){ const t=T[lang]; return `
+  <div class="view">
+    <div class="print-only"><b>${esc(PROFILE.name)} — ${esc(t.alarmBig)}</b></div>
+    <div class="alarm"><div class="big">${esc(t.alarmBig)}</div><div class="sub">${esc(t.alarmSub)}</div></div>
+    <div class="card">
+      <p class="lead">${esc(t.intro)}</p>
+      <div class="trace"><span>⚠</span><span>${esc(t.traces)}</span></div>
+    </div>
+    <div class="card">
+      <div class="sectlabel">${esc(t.allergicTo)}</div>
+      ${chips(t.allergens)}
+      <p class="callout">${esc(t.catchAll)}</p>
+    </div>
+    <div class="card" style="border-color:#F1C9C7">
+      <div class="sectlabel">${esc(t.crossLabel)}</div>
+      <p class="lead" style="margin:0;font-weight:600">${esc(t.crossBody)}</p>
+    </div>
+    <div class="card">
+      <div class="sectlabel">${esc(t.hiddenTitle)}</div>
+      ${rows(t.hidden)}
+    </div>
+    <div class="card">
+      <p class="lead" style="margin:0;font-weight:800;font-size:16.5px">${esc(t.checkPlease)}</p>
+    </div>
+    <div class="card thankscard">
+      <span class="heart">♥</span>
+      <p>${esc(t.thanks)}</p>
+    </div>
+    <div class="card qrwrap no-print">
+      <div class="sectlabel" style="justify-content:center">${esc(t.arrivalTitle||"Scan on arrival")}</div>
+      <img src="${GH_QR_IMG}" alt="Scan to open this allergy card" style="display:block;width:280px;max-width:100%;height:auto;margin:6px auto 0;image-rendering:pixelated;border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff">
+    </div>
+  </div>`; }
+
+function viewEnjoy(){ const t=T[lang]; return `
+  <div class="view"><div class="card">
+    <div class="sectlabel safe">${esc(t.enjoyTitle)}</div>
+    ${rows(t.enjoy,true)}
+  </div></div>`; }
+
+function viewEmerg(){ const t=T[lang]; return `
+  <div class="view"><div class="emerg">
+    <h2>⚠ ${esc(t.emTitle)}</h2>
+    <ol class="steps">
+      <li>${esc(t.emStep1)}</li>
+      <li>${esc(t.emStep2)}</li>
+      <li>${esc(t.emStep3)}</li>
+    </ol>
+    <div class="say">${esc(t.emSay)}</div>
+  </div></div>`; }
+
+function optBtn(cat,i,label,warn){ const on=order[cat].has(i);
+  return `<button class="opt" aria-pressed="${on}" onclick="pick('${cat}',${i})">${warn?'<span class="w">⚠</span>':''}${esc(label)}</button>`; }
+
+function pick(cat,i){ const s=order[cat];
+  if(cat==="spice"){ s.has(i)?s.delete(i):(s.clear(),s.add(i)); }
+  else { s.has(i)?s.delete(i):s.add(i); }
+  render(); }
+
+function orderSummary(){ const t=T[lang]; const parts=[];
+  const grab=(cat,arr)=>[...order[cat]].sort((a,b)=>a-b).map(i=>arr[i]);
+  parts.push(...grab("main",t.mProteins), ...grab("side",t.mSides), ...grab("veg",t.mVeg));
+  const sp=[...order.spice].map(i=>t.mSpice[i]);
+  return {items:parts, spice:sp}; }
+
+function anyWarn(){ return [...order.side].some(i=>PROFILE.sideWarn[i]) || [...order.veg].some(i=>PROFILE.vegWarn[i]); }
+
+function viewOrder(){ const t=T[lang];
+  const grp=(label,cat,arr,warnArr)=>`
+    <div class="grp"><div class="glabel">${esc(label)}</div>
+      <div class="opts">${arr.map((l,i)=>optBtn(cat,i,l,warnArr&&warnArr[i])).join("")}</div></div>`;
+  const {items,spice}=orderSummary();
+  const picks = items.length
+    ? `<div class="picks">${items.map(esc).join(" · ")}${spice.length?` <br><span style="opacity:.8;font-size:15px">${esc(t.gSpice)}: ${spice.map(esc).join(", ")}</span>`:""}</div>`
+    : `<div class="empty">${esc(t.orderEmpty)}</div>`;
+  return `<div class="view">
+    <div class="card">
+      <div class="sectlabel">${esc(t.orderTitle)}</div>
+      <p class="ob-intro">${esc(t.orderIntro)}</p>
+      ${grp(t.gMain,"main",t.mProteins,null)}
+      ${grp(t.gSide,"side",t.mSides,PROFILE.sideWarn)}
+      ${grp(t.gVeg,"veg",t.mVeg,PROFILE.vegWarn)}
+      ${grp(t.gSpice,"spice",t.mSpice,null)}
+    </div>
+    <div class="ordercard">
+      <h3>${esc(t.orderHead)}</h3>
+      ${picks}
+      <div class="warnline" style="${(items.length)?'':'display:none'}">${esc(t.orderIntro)}</div>
+      ${anyWarn()?`<div class="warnline">${esc(t.orderWarn)}</div>`:""}
+    </div>
+  </div>`; }
+
+function shareText(){ const t=T[lang];
+  return `${PROFILE.name} — ${t.alarmBig} (${t.alarmSub})\n`+
+    `${t.allergicTo}: ${t.allergens.join(", ")}. ${t.catchAll}\n`+
+    `${t.traces}\n${t.crossLabel}.\n${t.emTitle}: ${t.emStep3} — ${t.emSay}`; }
+
+function hasOrder(){ return order.main.size||order.side.size||order.veg.size||order.spice.size; }
+function allergyQrText(){ const t=T[lang];
+  if(PROFILE.url){ return PROFILE.url; }   // bare hosted link — same code everywhere
+  return plain(`${PROFILE.name}: ${t.alarmBig}. ${t.allergicTo}: ${t.allergens.join(", ")}. ${t.crossLabel}.`);
+}
+function orderText(){ const t=T[lang];
+  const g=(set,arr)=>[...set].sort((a,b)=>a-b).map(i=>arr[i]);
+  const mains=g(order.main,t.mProteins), sides=g(order.side,t.mSides), vegs=g(order.veg,t.mVeg), sp=g(order.spice,t.mSpice);
+  let s=`${PROFILE.name}\n${t.orderIntro}\n`;
+  if(mains.length) s+=`${t.gMain}: ${mains.join(", ")}\n`;
+  if(sides.length) s+=`${t.gSide}: ${sides.join(", ")}\n`;
+  if(vegs.length)  s+=`${t.gVeg}: ${vegs.join(", ")}\n`;
+  if(sp.length)    s+=`${t.gSpice}: ${sp.join(", ")}\n`;
+  s+=`\n⚠ ${t.allergicTo}: ${t.allergens.join(", ")}. ${t.catchAll}`;
+  return s; }
+
+function viewShare(){ const t=T[lang]; return `
+  <div class="view"><div class="card qrwrap">
+    <div class="sectlabel" style="justify-content:center">${esc(t.shareTitle)}</div>
+    <button class="btn ghost no-print" id="copyBtn" onclick="copyText()">${esc(t.copyBtn)}</button>
+    <button class="btn ghost no-print" onclick="window.print()">${esc(t.printBtn)}</button>
+  </div>
+  <div class="card info no-print">
+    <div class="sectlabel">${esc(t.infoTitle)}</div>
+    ${INFO_HTML}
+  </div></div>`; }
+
+function copyText(){ const t=T[lang];
+  navigator.clipboard?.writeText(shareText()).then(()=>{
+    const b=$("#copyBtn"); if(b){ const o=b.textContent; b.textContent=t.copied; setTimeout(()=>b.textContent=o,1600);} });
+}
+
+function plain(s){ return String(s).replace(/[—–]/g,"-").replace(/[·•]/g,"|").replace(/[“”„«»]/g,'"').replace(/[‘’]/g,"'"); }
+const GH_QR_IMG="data:image/png;base64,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";
+const ALLERGY_QR_IMG="data:image/png;base64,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";
+function putAllergyQR(id,max){ const box=document.getElementById(id); if(!box) return;
+  box.innerHTML='<img src="'+ALLERGY_QR_IMG+'" alt="Scan for allergy card" style="display:block;width:'+(max||300)+'px;max-width:100%;height:auto;image-rendering:pixelated">'; }
+function drawQRInto(id,text,target){ const box=document.getElementById(id); if(!box) return; box.innerHTML="";
+  try{
+    if(typeof window.QRCodeModel==="undefined"){ box.innerHTML='<span class="qrnote">QR unavailable — show the screen instead.</span>'; return; }
+    const data=unescape(encodeURIComponent(plain(text)||" "));
+    let qr=null;
+    for(let t=1;t<=40;t++){ try{ const m=new window.QRCodeModel(t, window.QRErrorCorrectLevel.M); m.addData(data); m.make(); qr=m; break; }catch(e){} }
+    if(!qr){ box.innerHTML='<span class="qrnote">This is too long for a QR — show the screen instead.</span>'; return; }
+    const n=qr.getModuleCount(), QZ=4, total=n+2*QZ;
+    const want=target||260; const scale=Math.max(2, Math.floor(want/total)); const px=total*scale;
+    const cv=document.createElement("canvas"); cv.width=px; cv.height=px;
+    cv.style.width=px+"px"; cv.style.height=px+"px"; cv.style.maxWidth="100%"; cv.style.imageRendering="pixelated";
+    const ctx=cv.getContext("2d");
+    ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,px,px);
+    ctx.fillStyle="#16181d";
+    for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(qr.isDark(r,c)) ctx.fillRect((c+QZ)*scale,(r+QZ)*scale,scale,scale);
+    box.appendChild(cv);
+  }catch(e){ box.innerHTML='<span class="qrnote">Couldn\u2019t draw the QR — show the screen instead.</span>'; }
+}
+
+function render(){
+  const t=T[lang];
+  document.documentElement.lang = lang;
+  $("#hName").textContent = PROFILE.name;
+  $("#hSub").textContent = t.barSub;
+  $("#langLabel").textContent = t.langName;
+  let html="";
+  switch(activeTab){
+    case "card": html=viewCard(); break;
+    case "enjoy": html=viewEnjoy(); break;
+    case "order": html=viewOrder(); break;
+    case "emerg": html=viewEmerg(); break;
+    case "share": html=viewShare(); break;
+    case "admin": html=viewAdmin(); break;
+  }
+  $("#main").innerHTML = html;
+  renderNav();
+  renderEditorOverlay();
+}
+
+/* ---- Language sheet ---- */
+function openSheet(){ buildLangGrid(); $("#sheetBg").classList.add("open"); }
+function closeSheet(){ $("#sheetBg").classList.remove("open"); }
+function buildLangGrid(){
+  $("#langGrid").innerHTML = LANGS.map(code=>`
+    <button class="langopt ${code===lang?'sel':''}" onclick="setLang('${code}')">
+      <span class="fl">${FLAGS[code]||"🏳️"}</span><span>${esc(T[code].langName)}</span>
+    </button>`).join("");
+}
+function setLang(code){ lang=code; closeSheet(); render(); }
+
+/* ---- Full-screen QR to show restaurant staff ---- */
+function openStaffQR(){ $("#qrFull").classList.add("open"); renderStaffQR(); }
+function closeStaffQR(){ $("#qrFull").classList.remove("open"); }
+function staffSetLang(l){ lang=l; render(); renderStaffQR(); }
+function renderStaffQR(){
+  const t=T[lang];
+  $("#qrFullInner").innerHTML =
+    `<h2>${esc(t.scanMe||"Scan for my allergies")}</h2>
+     <div class="lng">${FLAGS[lang]||""} ${esc(t.langName)}</div>
+     <div id="qrFullBox"></div>
+     <div class="alg">${esc(t.allergicTo)}: ${esc(t.allergens.join(", "))}</div>
+     <div class="pills">${LANGS.map(l=>`<button class="pill ${l===lang?'on':''}" onclick="staffSetLang('${l}')">${FLAGS[l]||'🏳️'} ${esc(T[l].langName)}</button>`).join("")}</div>`;
+  putAllergyQR("qrFullBox", 320);
+}
+
+$("#openLang").addEventListener("click", openSheet);
+$("#sheetBg").addEventListener("click", e=>{ if(e.target===$("#sheetBg")) closeSheet(); });
+
+/* =======================================================================
+   Editing, persistence & the admin page
+   ======================================================================= */
+let editLang = "en";
+let editor = { open:false };
+
+const CATS = {
+  allergens:{key:"allergens", warn:null,       label:"Allergic to"},
+  hidden:   {key:"hidden",    warn:null,       label:"Often found in"},
+  enjoy:    {key:"enjoy",     warn:null,       label:"Foods I like"},
+  proteins: {key:"mProteins", warn:null,       label:"Order · Main"},
+  sides:    {key:"mSides",    warn:"sideWarn", label:"Order · Side"},
+  veg:      {key:"mVeg",      warn:"vegWarn",  label:"Order · Vegetables"},
+  spice:    {key:"mSpice",    warn:null,       label:"Order · Spice"}
+};
+const CAT_ORDER = ["allergens","hidden","enjoy","proteins","sides","veg","spice"];
+
+const WORD_KEYS = [
+  ["alarmBig","Big warning"],["alarmSub","Warning subtitle"],["intro","Intro line"],
+  ["traces","Traces warning"],["allergicTo","“Allergic to” label"],
+  ["crossLabel","Cross-contamination title"],["crossBody","Cross-contamination text"],
+  ["catchAll","“In any form…” line"],["hiddenTitle","“Often found in” title"],
+  ["enjoyTitle","“Foods I like” title"],["checkPlease","“Please check” line"],
+  ["thanks","Thank-you line"],["emTitle","Emergency title"],
+  ["emStep1","Emergency step 1"],["emStep2","Emergency step 2"],["emStep3","Emergency step 3"],
+  ["emSay","“Say: ANAPHYLAXIS”"],["arrivalTitle","Arrival QR title"],["arrivalNote","Arrival QR note"],
+  ["orderQrTitle","Order QR title"],["orderQrNote","Order QR note"]
+];
+
+/* ---- persistence (saves on this device; safe if storage is blocked) ---- */
+const STORE_KEY = "harrison_allergy_v1";
+function snapshot(){ return {T,LANGS,FLAGS,name:PROFILE.name,url:PROFILE.url,sideWarn:PROFILE.sideWarn,vegWarn:PROFILE.vegWarn}; }
+function applyState(s){
+  try{
+    if(s.T) T = JSON.parse(JSON.stringify(s.T));
+    if(Array.isArray(s.LANGS)) LANGS = s.LANGS.slice();
+    if(s.FLAGS) FLAGS = Object.assign({}, s.FLAGS);
+    if(s.name) PROFILE.name = s.name;
+    if(typeof s.url==="string" && s.url) PROFILE.url = s.url;
+    if(Array.isArray(s.sideWarn)) PROFILE.sideWarn = s.sideWarn.slice();
+    if(Array.isArray(s.vegWarn))  PROFILE.vegWarn  = s.vegWarn.slice();
+    if(!LANGS.includes(lang)) lang = LANGS[0];
+    if(!LANGS.includes(editLang)) editLang = LANGS[0];
+  }catch(e){}
+}
+const DEFAULTS = JSON.parse(JSON.stringify(snapshot()));   // pristine copy for Reset
+function saveState(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(snapshot())); }catch(e){} }
+function loadState(){ try{ const raw=localStorage.getItem(STORE_KEY); if(raw) applyState(JSON.parse(raw)); }catch(e){} }
+function resetOrder(){ order.main.clear(); order.side.clear(); order.veg.clear(); order.spice.clear(); }
+
+function toast(msg){ let t=document.getElementById("toast"); if(!t){ t=document.createElement("div"); t.id="toast"; document.body.appendChild(t);} t.textContent=msg; t.className="show"; clearTimeout(t._h); t._h=setTimeout(()=>t.className="",1600); }
+
+/* ---- item add / edit / delete (keeps every language in step) ---- */
+function addItem(cat){ editor={open:true,cat,index:null}; render(); }
+function editItem(cat,i){ editor={open:true,cat,index:i}; render(); }
+function deleteItem(cat,i){
+  const c=CATS[cat];
+  LANGS.forEach(l=>{ if(T[l]&&Array.isArray(T[l][c.key])) T[l][c.key].splice(i,1); });
+  if(c.warn&&Array.isArray(PROFILE[c.warn])) PROFILE[c.warn].splice(i,1);
+  resetOrder(); saveState(); render();
+}
+function closeEditor(){ editor={open:false}; render(); }
+function saveEditor(){
+  const c=CATS[editor.cat]; const vals={}; let primary="";
+  LANGS.forEach(l=>{ const el=document.getElementById("ed_"+l); const v=el?el.value.trim():""; vals[l]=v; if(!primary&&v) primary=v; });
+  if(!primary){ closeEditor(); return; }
+  LANGS.forEach(l=>{ if(!vals[l]) vals[l]=primary; });
+  let warnVal=false; if(c.warn){ const wc=document.getElementById("ed_warn"); warnVal=wc?wc.checked:false; }
+  if(editor.index==null){
+    LANGS.forEach(l=>{ if(!Array.isArray(T[l][c.key])) T[l][c.key]=[]; T[l][c.key].push(vals[l]); });
+    if(c.warn) PROFILE[c.warn].push(warnVal);
+  } else {
+    LANGS.forEach(l=>{ T[l][c.key][editor.index]=vals[l]; });
+    if(c.warn) PROFILE[c.warn][editor.index]=warnVal;
+  }
+  resetOrder(); saveState(); editor={open:false}; render();
+}
+async function translateText(text, sl, tl){
+  // 1) Google's public gtx endpoint
+  try{
+    const u="https://translate.googleapis.com/translate_a/single?client=gtx&sl="+encodeURIComponent(sl)+"&tl="+encodeURIComponent(tl)+"&dt=t&q="+encodeURIComponent(text);
+    const r=await fetch(u); if(r.ok){ const j=await r.json(); if(j&&j[0]){ const out=j[0].map(s=>(s&&s[0])?s[0]:"").join("").trim(); if(out) return out; } }
+  }catch(e){}
+  // 2) MyMemory fallback (free, no key)
+  try{
+    const u="https://api.mymemory.translated.net/get?q="+encodeURIComponent(text)+"&langpair="+encodeURIComponent(sl)+"|"+encodeURIComponent(tl);
+    const r=await fetch(u); if(r.ok){ const j=await r.json(); const out=j&&j.responseData&&j.responseData.translatedText; if(out&&!/^[A-Z ]*INVALID/i.test(out)) return out; }
+  }catch(e){}
+  return "";
+}
+async function autoTranslate(){
+  const src=LANGS.includes("en")?"en":LANGS[0];
+  const srcEl=document.getElementById("ed_"+src);
+  const text=srcEl?srcEl.value.trim():"";
+  const msg=document.getElementById("ed_trmsg"), btn=document.getElementById("ed_tr");
+  if(!text){ if(msg) msg.textContent="Type the "+(T[src]?T[src].langName:src)+" word first."; return; }
+  const targets=LANGS.filter(l=>l!==src).filter(l=>{ const el=document.getElementById("ed_"+l); return el && !el.value.trim(); });
+  if(!targets.length){ if(msg) msg.textContent="The other fields are already filled (clear one to re-translate)."; return; }
+  if(btn){ btn.disabled=true; btn.textContent="Translating…"; }
+  let done=0, fail=0;
+  for(const l of targets){
+    try{ const tr=await translateText(text, src, l); const el=document.getElementById("ed_"+l);
+      if(el && tr){ el.value=tr; done++; } else fail++; }
+    catch(e){ fail++; }
+  }
+  if(btn){ btn.disabled=false; btn.textContent="⚡ Auto-translate from "+(T[src]?T[src].langName:src); }
+  if(msg) msg.innerHTML="Filled "+done+" language"+(done===1?"":"s")+"."+(fail?" "+fail+" couldn\u2019t be reached.":"")+" <b>Please check each translation before saving.</b>";
+}
+function renderEditorOverlay(){
+  const bg=$("#editorBg"), sh=$("#editorSheet");
+  if(!editor.open){ bg.classList.remove("open"); return; }
+  const c=CATS[editor.cat], isNew=editor.index==null;
+  let html=`<div class="grab"></div><h2>${isNew?"Add":"Edit"} — ${esc(c.label)}</h2>
+    <p class="hint">Fill in the languages you can; blanks reuse your first entry. Please have a native speaker confirm critical wording.</p>`;
+  LANGS.forEach(l=>{
+    const cur=(!isNew&&T[l]&&T[l][c.key])?(T[l][c.key][editor.index]||""):"";
+    html+=`<div class="row"><div class="flg">${FLAGS[l]||"🏳️"} ${esc(T[l]?T[l].langName:l)}</div>
+      <input class="fld" id="ed_${l}" value="${esc(cur)}" placeholder="${esc(T[l]?T[l].langName:l)}"></div>`;
+  });
+  const srcCode = LANGS.includes("en")?"en":LANGS[0];
+  const srcName = T[srcCode]?T[srcCode].langName:srcCode;
+  if(LANGS.length>1){
+    html+=`<button class="btn ghost" id="ed_tr" style="margin-top:6px" onclick="autoTranslate()">⚡ Auto-translate from ${esc(srcName)}</button>
+      <div id="ed_trmsg" class="qrnote" style="margin-top:6px">Needs internet · fills empty fields · machine translation, so please check each one before saving.</div>`;
+  }
+  if(c.warn){ const w=(!isNew)?!!PROFILE[c.warn][editor.index]:false;
+    html+=`<label class="chk"><input type="checkbox" id="ed_warn" ${w?"checked":""}> ⚠ Often contains his allergens (show warning)</label>`; }
+  html+=`<div class="editor-actions"><button class="btn ghost" onclick="closeEditor()">Cancel</button><button class="btn primary" onclick="saveEditor()">Save</button></div>`;
+  sh.innerHTML=html; bg.classList.add("open");
+}
+
+/* ---- name, wording, languages ---- */
+function setName(v){ PROFILE.name=v; $("#hName").textContent=v||"—"; saveState(); }
+function setUrl(v){ PROFILE.url=(v||"").trim(); saveState(); }
+function setEditLang(l){ editLang=l; render(); }
+function setWord(key,v){ if(T[editLang]) T[editLang][key]=v; saveState(); }
+
+function addLanguage(){
+  const name=($("#nl_name").value||"").trim(); if(!name){ toast("Add a language name"); return; }
+  const flag=($("#nl_flag").value||"").trim()||"🏳️";
+  const from=$("#nl_copy").value||LANGS[0];
+  let code=name.toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,8)||("lang"+Date.now());
+  let base=code,k=1; while(LANGS.includes(code)) code=base+(k++);
+  T[code]=JSON.parse(JSON.stringify(T[from])); T[code].langName=name;
+  FLAGS[code]=flag; LANGS.push(code); editLang=code; saveState(); render(); toast("Language added — now translate it");
+}
+function deleteLanguage(l){
+  if(LANGS.length<=1){ toast("Keep at least one language"); return; }
+  if(!confirm("Remove "+(T[l]?T[l].langName:l)+"?")) return;
+  LANGS=LANGS.filter(x=>x!==l); delete T[l]; delete FLAGS[l];
+  if(lang===l) lang=LANGS[0]; if(editLang===l) editLang=LANGS[0];
+  saveState(); render();
+}
+
+/* ---- backup / restore ---- */
+function exportData(){ const j=JSON.stringify(snapshot());
+  if(navigator.clipboard){ navigator.clipboard.writeText(j).then(()=>toast("Backup copied"),()=>toast("Couldn't copy")); }
+  else toast("Use Download instead"); }
+function downloadData(){ const j=JSON.stringify(snapshot()); const b=new Blob([j],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download="harrison-allergy-backup.json";
+  document.body.appendChild(a); a.click(); a.remove(); toast("Backup downloaded"); }
+function importData(){ const raw=($("#importBox").value||"").trim(); if(!raw){ toast("Paste a backup first"); return; }
+  try{ const s=JSON.parse(raw); if(!s.T||!s.LANGS) throw 0; applyState(s); resetOrder(); saveState(); render(); toast("Backup restored"); }
+  catch(e){ alert("That backup couldn't be read. Please paste the full text."); } }
+function doReset(){ if(!confirm("Reset everything to the original card? Your edits on this device will be removed.")) return;
+  applyState(JSON.parse(JSON.stringify(DEFAULTS))); try{localStorage.removeItem(STORE_KEY);}catch(e){} resetOrder(); render(); toast("Reset to original"); }
+
+/* ---- admin page ---- */
+function viewAdmin(){
+  const itemSection=(cat)=>{ const c=CATS[cat]; const arr=(T[editLang]&&T[editLang][c.key])?T[editLang][c.key]:[]; const w=c.warn?PROFILE[c.warn]:null;
+    return `<div class="adm-sect"><h3>${esc(c.label)}</h3>
+      <ul class="adm-items">${arr.length?arr.map((txt,i)=>`<li>
+        <span class="txt">${w&&w[i]?'<span class="wflag">⚠ </span>':''}${esc(txt)}</span>
+        <button class="iconmini" aria-label="Edit" onclick="editItem('${cat}',${i})">✎</button>
+        <button class="iconmini del" aria-label="Delete" onclick="deleteItem('${cat}',${i})">🗑</button>
+      </li>`).join(""):'<li><span class="txt" style="color:var(--muted)">No items yet.</span></li>'}</ul>
+      <button class="addbtn" onclick="addItem('${cat}')">+ Add</button></div>`; };
+  return `<div class="view adm">
+    <div class="adm-top"><h2>Edit card</h2><button class="btn primary small" onclick="go('card')">Done</button></div>
+    <div class="warnbox small">Translations are a communication aid. For any language you rely on, please have a native speaker or Harrison's allergy doctor confirm the wording.</div>
+    <p class="admnote">Changes save on this device. Use <b>Back up</b> at the bottom to keep a copy or move to another phone.</p>
+
+    <div class="adm-sect"><h3>Editing language</h3>
+      <div class="pillrow">${LANGS.map(l=>`<button class="pill ${l===editLang?'on':''}" onclick="setEditLang('${l}')">${FLAGS[l]||'🏳️'} ${esc(T[l].langName)}</button>`).join("")}</div>
+      <p class="qrnote">Adding/editing an item opens all languages at once. The wording boxes lower down edit the language selected here.</p>
+    </div>
+
+    <div class="adm-sect"><h3>Name</h3>
+      <input class="fld" style="margin:0" value="${esc(PROFILE.name)}" oninput="setName(this.value)"></div>
+
+    <div class="adm-sect"><h3>Web link for the QR (optional, most reliable)</h3>
+      <p class="qrnote" style="margin-bottom:8px">Text-only QR codes don't open well on every phone. For a QR that works on any camera, host this one file for free — e.g. drag it onto <b>netlify.com/drop</b> — then paste the link it gives you here. The allergy QR will then open the live card on the staff's phone, in the chosen language. Leave blank to use the short text QR.</p>
+      <input class="fld" style="margin:0" value="${esc(PROFILE.url||'')}" oninput="setUrl(this.value)" placeholder="https://your-link-here"></div>
+
+    ${CAT_ORDER.map(itemSection).join("")}
+
+    <div class="adm-sect"><h3>Card wording — ${esc(T[editLang].langName)}</h3>
+      ${WORD_KEYS.map(([k,lbl])=>`<div class="wordlbl">${esc(lbl)}</div><textarea class="fld" oninput="setWord('${k}',this.value)">${esc(T[editLang][k]||"")}</textarea>`).join("")}
+    </div>
+
+    <div class="adm-sect"><h3>Languages</h3>
+      <div>${LANGS.map(l=>`<div class="lang-line"><span>${FLAGS[l]||'🏳️'}</span><span class="nm">${esc(T[l].langName)}</span>${LANGS.length>1?`<button class="iconmini del" aria-label="Remove" onclick="deleteLanguage('${l}')">🗑</button>`:''}</div>`).join("")}</div>
+      <div style="margin-top:14px">
+        <div class="wordlbl">Add a language</div>
+        <input class="fld" id="nl_name" placeholder="Language name (e.g. Português)">
+        <input class="fld" id="nl_flag" placeholder="Flag emoji (e.g. 🇵🇹)">
+        <select class="fld" id="nl_copy">${LANGS.map(l=>`<option value="${l}">Copy text from ${esc(T[l].langName)}</option>`).join("")}</select>
+        <button class="addbtn" onclick="addLanguage()">+ Add language</button>
+        <p class="qrnote" style="margin-top:8px">A new language copies an existing one so nothing is blank — then translate the items and wording above.</p>
+      </div>
+    </div>
+
+    <div class="adm-sect"><h3>Back up &amp; restore</h3>
+      <p class="qrnote" style="margin-bottom:10px">Keep a copy of your edits, or move them to another phone.</p>
+      <button class="btn primary" onclick="exportData()">Copy backup</button>
+      <button class="btn ghost" onclick="downloadData()">Download backup file</button>
+      <div class="wordlbl" style="margin-top:16px">Restore from a backup</div>
+      <textarea class="fld" id="importBox" placeholder="Paste a backup here…"></textarea>
+      <button class="btn ghost" onclick="importData()">Restore</button>
+      <button class="btn ghost" style="color:var(--danger);border-color:#F1C9C7;margin-top:18px" onclick="doReset()">Reset to original</button>
+    </div>
+  </div>`;
+}
+
+$("#openAdmin").addEventListener("click", ()=>{ activeTab="admin"; editor={open:false}; render(); window.scrollTo?.(0,0); $("#main").scrollTop=0; });
+$("#editorBg").addEventListener("click", e=>{ if(e.target===$("#editorBg")) closeEditor(); });
+
+loadState();
+if(!LANGS.includes(lang)) lang=LANGS[0];
+if(!LANGS.includes(editLang)) editLang=LANGS[0];
+try{ const h=new URLSearchParams((location.hash||"").replace(/^#/,"")); const hl=h.get("l"); if(hl&&LANGS.includes(hl)) lang=hl; }catch(e){}
+render();
+</script>
+</body>
+</html>
